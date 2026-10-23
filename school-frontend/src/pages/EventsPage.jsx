@@ -292,7 +292,7 @@ const EventsPage = () => {
              
               <div className="h-6 w-px bg-gray-200"></div>
               <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-gradient-to-br from-pink-500 to-teal-500 rounded-lg flex items-center justify-center">
+        <div className="w-8 h-8 bg-gradient-to-br from-blue-900 to-indigo-700 rounded-lg flex items-center justify-center">
                   <CalendarDays size={18} className="text-white" />
                 </div>
                 <div>
@@ -302,8 +302,8 @@ const EventsPage = () => {
               </div>
             </div>
             <div className="flex items-center space-x-2">
-              <button
-                  className="p-2 text-gray-600 hover:text-pink-600"
+                <button
+                  className="p-2 text-gray-600 hover:text-blue-700"
                   onClick={handleDownload}
                 >
                   <Download size={20} />
@@ -327,7 +327,7 @@ const EventsPage = () => {
                   placeholder="Search events..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent"
                 />
               </div>
             </div>
@@ -335,24 +335,24 @@ const EventsPage = () => {
             {/* Quick Stats */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
               <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
-                <BarChart size={18} className="mr-2 text-pink-500" />
+                <BarChart size={18} className="mr-2 text-blue-700" />
                 Year at a Glance
               </h3>
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-lg p-3">
-                    <p className="text-xs text-pink-700">Total Events</p>
-                    <p className="text-2xl font-bold text-pink-600">{summary.total}</p>
+                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
+                    <p className="text-xs text-blue-800">Total Events</p>
+                    <p className="text-2xl font-bold text-blue-700">{summary.total}</p>
                   </div>
-                  <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3">
-                    <p className="text-xs text-teal-700">Holidays</p>
-                    <p className="text-2xl font-bold text-teal-600">{summary.holidays}</p>
+                  <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-3">
+                    <p className="text-xs text-indigo-700">Holidays</p>
+                    <p className="text-2xl font-bold text-indigo-600">{summary.holidays}</p>
                   </div>
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">PTMs</span>
-                    <span className="font-semibold text-teal-600">{summary.ptms}</span>
+                    <span className="font-semibold text-blue-700">{summary.ptms}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">Competitions</span>
@@ -360,7 +360,7 @@ const EventsPage = () => {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">Celebrations</span>
-                    <span className="font-semibold text-blue-600">{summary.celebrations}</span>
+                    <span className="font-semibold text-indigo-600">{summary.celebrations}</span>
                   </div>
                 </div>
               </div>
@@ -386,7 +386,7 @@ const EventsPage = () => {
                     <div className="flex items-center">
                       <div className={`p-2 rounded-lg mr-3 ${
                         activeFilter === type.id 
-                          ? 'bg-gradient-to-r from-pink-500 to-teal-500 text-white' 
+                          ? 'bg-gradient-to-r from-blue-900 to-indigo-700 text-white' 
                           : 'bg-gray-100 text-gray-600'
                       }`}>
                         {type.icon}
@@ -398,7 +398,7 @@ const EventsPage = () => {
                       </span>
                     </div>
                     <span className={`text-sm font-semibold ${
-                      activeFilter === type.id ? 'text-pink-600' : 'text-gray-400'
+                      activeFilter === type.id ? 'text-blue-700' : 'text-gray-400'
                     }`}>
                       {type.count}
                     </span>
@@ -408,7 +408,7 @@ const EventsPage = () => {
             </div>
 
             {/* Legend */}
-            <div className="bg-gradient-to-br from-pink-50 to-teal-50 rounded-xl border border-pink-100 p-5">
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200 p-5">
               <h3 className="text-lg font-bold text-gray-900 mb-4">Event Legend</h3>
               <div className="space-y-3">
                 {Object.entries(typeColors).map(([type, config]) => (
@@ -427,12 +427,12 @@ const EventsPage = () => {
           <div className="lg:col-span-3">
             {/* Current Month Highlight */}
             {currentMonthEvents && currentMonthEvents.items.length > 0 && (
-              <div className="mb-8 bg-gradient-to-r from-pink-600 to-teal-600 rounded-2xl shadow-lg overflow-hidden">
+              <div className="mb-8 bg-gradient-to-r from-blue-900 to-indigo-700 rounded-2xl shadow-lg overflow-hidden">
                 <div className="p-6 text-white">
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <h2 className="text-xl font-bold">Current Month</h2>
-                      <p className="text-pink-100">Upcoming events for this month</p>
+                      <p className="text-blue-200">Upcoming events for this month</p>
                     </div>
                     <Bell size={24} className="text-white/80" />
                   </div>
@@ -481,9 +481,9 @@ const EventsPage = () => {
                               {/* Date */}
                               <div className="flex-shrink-0">
                                 <div
-                                  className={`w-16 h-16 rounded-xl flex flex-col items-center justify-center text-center px-1 ${
+                    className={`w-16 h-16 rounded-xl flex flex-col items-center justify-center text-center px-1 ${
                                     event.highlight
-                                      ? "bg-gradient-to-br from-pink-500 to-teal-500 text-white shadow-lg"
+                                      ? "bg-gradient-to-br from-blue-900 to-indigo-700 text-white shadow-lg"
                                       : "bg-gray-100 text-gray-700"
                                   }`}
                                 >
@@ -514,7 +514,7 @@ const EventsPage = () => {
                                     </span>
                                   )}
                                 </div>
-                                <h3 className="text-lg font-semibold text-gray-900 group-hover:text-pink-600 transition-colors mb-1">
+                                <h3 className="text-lg font-semibold text-gray-900 group-hover:text-blue-800 transition-colors mb-1">
                                   {event.title}
                                 </h3>
                                 <div className="flex items-center text-sm text-gray-600">
@@ -527,7 +527,7 @@ const EventsPage = () => {
 
                               {/* Action */}
                               <div className="flex-shrink-0">
-                                <button className="inline-flex items-center text-pink-600 hover:text-pink-700 font-medium text-sm">
+                                <button className="inline-flex items-center text-blue-800 hover:text-blue-900 font-medium text-sm">
                                   Details
                                   <ExternalLink size={14} className="ml-2" />
                                 </button>
@@ -563,7 +563,7 @@ const EventsPage = () => {
                       setActiveFilter("all");
                       setSearchQuery("");
                     }}
-                    className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-pink-500 to-teal-500 text-white rounded-lg font-medium hover:shadow-lg transition-shadow"
+                    className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-900 to-indigo-700 text-white rounded-lg font-medium hover:shadow-lg transition-shadow"
                   >
                     Show All Events
                   </button>

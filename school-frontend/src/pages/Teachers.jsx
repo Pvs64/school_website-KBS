@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useInView, useScroll, useTransform } from "framer-motion";
 import { getTeachers } from "../services/api";
 import {
@@ -572,8 +572,12 @@ const Teachers = () => {
                       {/* Teacher Header */}
                       <div className="flex items-start mb-6">
                         <div className="relative">
-                          <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-2xl font-bold shadow-lg">
-                            {getInitials(teacher.name)}
+                        <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-200 flex items-center justify-center shadow-md overflow-hidden">
+                            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+                              <rect width="80" height="80" fill="#eff6ff" />
+                              <circle cx="40" cy="26" r="14" fill="#93c5fd" />
+                              <ellipse cx="40" cy="66" rx="24" ry="16" fill="#bfdbfe" />
+                            </svg>
                           </div>
                           {teacher.experience >= 10 && (
                             <div className="absolute -top-2 -right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded-full flex items-center">
@@ -739,8 +743,12 @@ const Teachers = () => {
                 >
                   <div className="p-6">
                     <div className="flex items-center">
-                      <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-xl font-bold">
-                        {getInitials(teacher.name)}
+                      <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-200 flex items-center justify-center shadow-md overflow-hidden flex-shrink-0">
+                        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+                          <rect width="80" height="80" fill="#eff6ff" />
+                          <circle cx="40" cy="26" r="14" fill="#93c5fd" />
+                          <ellipse cx="40" cy="66" rx="24" ry="16" fill="#bfdbfe" />
+                        </svg>
                       </div>
                       <div className="ml-6 flex-1">
                         <div className="flex flex-col md:flex-row md:items-center justify-between">

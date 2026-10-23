@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import {
@@ -42,13 +42,13 @@ const scaleIn = {
 };
 
 const slideInFromLeft = {
-  hidden: { opacity: 0, x: -50 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.6 } }
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
 };
 
 const slideInFromRight = {
-  hidden: { opacity: 0, x: 50 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.6 } }
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
 };
 
 const coreValues = [
@@ -236,7 +236,7 @@ const About = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white overflow-x-hidden">
       {/* Animated Background Elements */}
       <div className="fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute top-20 left-10 w-72 h-72 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
@@ -494,26 +494,19 @@ const About = () => {
             {leadershipMessages.map((person, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, x: person.align === "right" ? 50 : -50 }}
-                animate={isLeadersInView ? { opacity: 1, x: 0 } : {}}
+                initial={{ opacity: 0, y: 20 }}
+                animate={isLeadersInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ delay: index * 0.2, duration: 0.6 }}
                 className={`relative group ${person.align === "right" ? "md:pr-8" : "md:pl-8"}`}
               >
-                <div className={`bg-white rounded-2xl shadow-lg border border-slate-100 p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 md:gap-8 ${
-                  person.align === "right" ? "md:flex-row-reverse" : ""
-                } transform hover:-translate-y-1 transition-all duration-300`}>
-                  {/* Photo with Glow Effect */}
-                  <div className="relative">
-                    <div className={`absolute inset-0 bg-gradient-to-br ${person.align === "right" ? "from-purple-500 to-blue-500" : "from-blue-500 to-purple-500"} rounded-2xl blur-md opacity-0 group-hover:opacity-60 transition duration-500`}></div>
-                    <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-2xl overflow-hidden border-4 border-white shadow-xl bg-slate-100 flex-shrink-0">
-                      <img
-                        src={person.photo}
-                        alt={person.name}
-                        className="w-full h-full object-cover transform group-hover:scale-110 transition duration-500"
-                        onError={(e) => {
-                          e.currentTarget.src = "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face";
-                        }}
-                      />
+                <div className={`bg-white rounded-2xl shadow-lg border border-slate-100 p-6 md:p-8 flex flex-col md:flex-row items-start gap-6 md:gap-8 transform hover:-translate-y-1 transition-all duration-300`}>
+                  {/* Avatar Placeholder */}
+                  <div className="relative flex-shrink-0">
+                    <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-200 border-2 border-white shadow-lg flex items-center justify-center">
+                      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-16 h-16">
+                        <circle cx="40" cy="28" r="16" fill="#93c5fd" />
+                        <ellipse cx="40" cy="68" rx="26" ry="18" fill="#bfdbfe" />
+                      </svg>
                     </div>
                   </div>
                   

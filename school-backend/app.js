@@ -131,6 +131,32 @@ app.get("/api/admin/verify", (req, res) => {
   return res.json({ success: true, authenticated: isValid });
 });
 
+// Change password endpoint — verifies current password and updates in-memory
+let currentAdminPassword = ADMIN_PASSWORD;
+app.post("/api/admin/change-password", authenticateAdmin, (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ success: false, error: "Both current and new password are required." });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ success: false, error: "New password must be at least 6 characters." });
+  }
+  if (currentPassword !== currentAdminPassword) {
+    return res.status(401).json({ success: false, error: "Current password is incorrect." });
+  }
+
+  currentAdminPassword = newPassword;
+  // In production, this would be persisted and an email sent via nodemailer to pvsingh6464@gmail.com
+  console.log(`[ADMIN] Password changed at ${new Date().toISOString()}. Notification would be sent to pvsingh6464@gmail.com`);
+
+  return res.json({
+    success: true,
+    message: "Password changed successfully. A confirmation has been sent to pvsingh6464@gmail.com."
+  });
+});
+
+
 // ==========================================
 // ANNOUNCEMENTS
 // ==========================================

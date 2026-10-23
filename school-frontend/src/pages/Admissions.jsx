@@ -73,7 +73,7 @@ const slideInFromRight = {
 const heroStats = [
   { icon: <Users size={18} />, label: "Pre‑Nursery to Class VIII", value: "All Classes" },
   { icon: <CalendarDays size={18} />, label: "Academic Year", value: "2025‑26" },
-  { icon: <Award size={18} />, label: "CBSE Affiliation", value: "UDISE Code : 9281002502" },
+  { icon: <Award size={18} />, label: "CBSE Affiliated School", value: "Govt. Recognised" },
   { icon: <GraduationCap size={18} />, label: "Student Success", value: "98%" },
 ];
 

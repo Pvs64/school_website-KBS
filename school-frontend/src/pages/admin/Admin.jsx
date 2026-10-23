@@ -46,6 +46,10 @@ const Admin = () => {
   const [loginForm, setLoginForm] = useState({ username: "admin", password: "" });
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [changePwForm, setChangePwForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
+  const [changePwMessage, setChangePwMessage] = useState({ type: "", text: "" });
+  const [changePwLoading, setChangePwLoading] = useState(false);
 
   // Active section tab
   const [activeTab, setActiveTab] = useState("dashboard"); // dashboard, announcements, teachers, admissions, contacts
@@ -347,13 +351,9 @@ const Admin = () => {
               />
             </div>
 
-            {/* Quick Demo Credentials Info */}
-            <div className="p-3 bg-blue-50 border border-blue-100 rounded-xl text-xs text-blue-800">
-              <span className="font-bold">Authorized Default Credentials:</span>
-              <div className="mt-1 flex justify-between font-mono text-[11px]">
-                <span>Username: <strong>admin</strong></span>
-                <span>Password: <strong>kbs@admin2026</strong></span>
-              </div>
+            {/* Security notice - no credentials shown */}
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600">
+              <span className="font-semibold">Authorized Personnel Only.</span> Contact your IT administrator if you have forgotten your credentials.
             </div>
 
             <button
@@ -388,6 +388,13 @@ const Admin = () => {
 
           <div className="flex items-center space-x-4">
             <button
+              onClick={() => setShowChangePassword(true)}
+              className="text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 transition flex items-center gap-1"
+            >
+              <Lock size={13} />
+              Change Password
+            </button>
+            <button
               onClick={loadDashboardData}
               className="text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 transition"
             >
@@ -401,6 +408,122 @@ const Admin = () => {
               Sign Out
             </button>
           </div>
+
+          {/* Change Password Modal */}
+          {showChangePassword && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+              <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-200">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-blue-900 text-white flex items-center justify-center">
+                      <Lock size={20} />
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-bold text-slate-900">Change Password</h2>
+                      <p className="text-xs text-slate-500">Update admin credentials</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => { setShowChangePassword(false); setChangePwMessage({ type: "", text: "" }); setChangePwForm({ currentPassword: "", newPassword: "", confirmPassword: "" }); }}
+                    className="text-slate-400 hover:text-slate-700"
+                  >
+                    <X size={22} />
+                  </button>
+                </div>
+
+                {changePwMessage.text && (
+                  <div className={`mb-4 p-3 rounded-xl text-xs font-medium flex items-center gap-2 ${
+                    changePwMessage.type === "success"
+                      ? "bg-green-50 border border-green-200 text-green-800"
+                      : "bg-red-50 border border-red-200 text-red-800"
+                  }`}>
+                    {changePwMessage.type === "success" ? <CheckCircle size={15} /> : <AlertCircle size={15} />}
+                    {changePwMessage.text}
+                  </div>
+                )}
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (changePwForm.newPassword !== changePwForm.confirmPassword) {
+                      setChangePwMessage({ type: "error", text: "New passwords do not match." });
+                      return;
+                    }
+                    if (changePwForm.newPassword.length < 6) {
+                      setChangePwMessage({ type: "error", text: "Password must be at least 6 characters." });
+                      return;
+                    }
+                    setChangePwLoading(true);
+                    try {
+                      const token = localStorage.getItem("kbs_admin_token");
+                      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/admin/change-password`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                        body: JSON.stringify({ currentPassword: changePwForm.currentPassword, newPassword: changePwForm.newPassword }),
+                      });
+                      const data = await res.json();
+                      if (data.success) {
+                        setChangePwMessage({ type: "success", text: "Password changed successfully. A confirmation has been sent to pvsingh6464@gmail.com." });
+                        setChangePwForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+                        setTimeout(() => setShowChangePassword(false), 3000);
+                      } else {
+                        setChangePwMessage({ type: "error", text: data.error || "Failed to change password." });
+                      }
+                    } catch {
+                      setChangePwMessage({ type: "error", text: "Server error. Please try again." });
+                    } finally {
+                      setChangePwLoading(false);
+                    }
+                  }}
+                  className="space-y-4"
+                >
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Current Password</label>
+                    <input
+                      type="password"
+                      value={changePwForm.currentPassword}
+                      onChange={(e) => setChangePwForm({ ...changePwForm, currentPassword: e.target.value })}
+                      placeholder="Enter current password"
+                      required
+                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">New Password</label>
+                    <input
+                      type="password"
+                      value={changePwForm.newPassword}
+                      onChange={(e) => setChangePwForm({ ...changePwForm, newPassword: e.target.value })}
+                      placeholder="Enter new password (min. 6 chars)"
+                      required
+                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Confirm New Password</label>
+                    <input
+                      type="password"
+                      value={changePwForm.confirmPassword}
+                      onChange={(e) => setChangePwForm({ ...changePwForm, confirmPassword: e.target.value })}
+                      placeholder="Re-enter new password"
+                      required
+                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={changePwLoading}
+                    className="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm rounded-xl shadow-md transition disabled:opacity-50"
+                  >
+                    {changePwLoading ? "Updating..." : "Update Password"}
+                  </button>
+                  <p className="text-xs text-center text-slate-500">
+                    A confirmation email will be sent to <strong>pvsingh6464@gmail.com</strong>
+                  </p>
+                </form>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Navigation Tabs */}

@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getAnnouncements } from "../services/api";
 import {
   CalendarDays,
@@ -18,6 +18,7 @@ import {
   Pause,
   Sparkles,
   Flag,
+  School,
 } from "lucide-react";
 import img101 from "../assets/images/image101.png";
 import img102 from "../assets/images/image102.png";
@@ -136,10 +137,10 @@ const Home = () => {
 
   // Quick links
   const quickLinks = [
-    { title: "Admissions", description: "Join our community", link: "/admissions", color: "bg-blue-100 text-blue-800" },
-    { title: "Academics", description: "Curriculum & Programs", link: "/academics", color: "bg-green-100 text-green-800" },
-    { title: "Events Calendar", description: "Upcoming activities", link: "/events", color: "bg-purple-100 text-purple-800" },
-    { title: "Teachers", description: "List of all teachers", link: "/teachers", color: "bg-orange-100 text-orange-800" },
+    { title: "Admissions", description: "Begin your journey with us", link: "/admissions", color: "bg-blue-50 text-blue-700", borderColor: "border-blue-200", icon: <GraduationCap size={24} /> },
+    { title: "Academics", description: "Curriculum & programmes", link: "/academics", color: "bg-emerald-50 text-emerald-700", borderColor: "border-emerald-200", icon: <BookOpen size={24} /> },
+    { title: "Events Calendar", description: "Upcoming activities & dates", link: "/events", color: "bg-purple-50 text-purple-700", borderColor: "border-purple-200", icon: <CalendarDays size={24} /> },
+    { title: "Teachers", description: "Meet our faculty", link: "/teachers", color: "bg-amber-50 text-amber-700", borderColor: "border-amber-200", icon: <Users size={24} /> },
   ];
 
   // Features
@@ -262,11 +263,7 @@ const Home = () => {
             animate={heroInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8 }}
           >
-            <div className="absolute top-4">
-              <span className="block font-semibold text-yellow-300 animate-pulse-slow text-xs sm:text-sm md:text-base lg:text-lg">
-                UDISE Code : 9281002502
-              </span>
-            </div>
+
 
             {/* Slide Indicator */}
             <motion.div
@@ -668,28 +665,27 @@ const Home = () => {
           </motion.h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {quickLinks.map((link, index) => (
-              <motion.div key={index} variants={cardFadeUp}>
+              <motion.div key={index} variants={cardFadeUp} className="h-full">
                 <Link
                   to={link.link}
                   onClick={(e) => {
                     e.preventDefault();
                     goTo(link.link);
                   }}
-                  className="group bg-white p-5 md:p-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                  className={`group flex flex-col h-full bg-white p-5 md:p-6 rounded-2xl shadow-md hover:shadow-xl border ${link.borderColor} transition-all duration-300 hover:-translate-y-2`}
                 >
                   <div
-                    className={`inline-block p-3 rounded-lg mb-4 ${link.color} transition-transform duration-300 group-hover:scale-110`}
+                    className={`inline-flex items-center justify-center p-3 rounded-xl mb-4 ${link.color} transition-transform duration-300 group-hover:scale-110 w-12 h-12`}
                   >
-                    <CalendarDays size={20} className="md:hidden" />
-                    <CalendarDays size={24} className="hidden md:block" />
+                    {link.icon}
                   </div>
-                  <h3 className="text-lg md:text-xl font-bold mb-2 text-gray-800 group-hover:text-blue-600 transition-colors">
+                  <h3 className="text-lg md:text-xl font-bold mb-2 text-gray-800 group-hover:text-blue-700 transition-colors">
                     {link.title}
                   </h3>
-                  <p className="text-gray-600 mb-4 text-sm md:text-base">
+                  <p className="text-gray-500 text-sm md:text-base flex-grow">
                     {link.description}
                   </p>
-                  <span className="text-blue-600 font-semibold text-sm md:text-base flex items-center">
+                  <span className="mt-4 text-blue-700 font-semibold text-sm flex items-center">
                     Explore
                     <ArrowRight
                       className="ml-2 group-hover:translate-x-1 transition-transform"
