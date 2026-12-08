@@ -1,16 +1,15 @@
-import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
-import { getGalleryAlbum } from "../services/api";
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
   Calendar,
   Image as ImageIcon,
-  Share2,
   X,
   ChevronLeft,
   ChevronRight,
-  Maximize2
-} from "lucide-react";
+  MapPin,
+} from 'lucide-react';
+import { galleryApi, resolveMediaUrl } from '../services/api';
 
 const AlbumDetail = () => {
   const { slug } = useParams();
@@ -19,35 +18,33 @@ const AlbumDetail = () => {
   const [activePhotoIndex, setActivePhotoIndex] = useState(null);
 
   useEffect(() => {
-    fetchAlbum();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    let active = true;
+    (async () => {
+      try {
+        const res = await galleryApi.getOne(slug);
+        if (active) setAlbum(res.data?.data || null);
+      } catch {
+        if (active) setAlbum(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
-  const fetchAlbum = async () => {
-    try {
-      setLoading(true);
-      const res = await getGalleryAlbum(slug);
-      if (res.data && res.data.data) {
-        setAlbum(res.data.data);
-      }
-    } catch (err) {
-      console.error("Error loading album details:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const photos = album?.photos || [];
 
   const handleNextPhoto = (e) => {
     e.stopPropagation();
-    if (album?.photos?.length) {
-      setActivePhotoIndex((prev) => (prev + 1) % album.photos.length);
-    }
+    if (photos.length) setActivePhotoIndex((prev) => (prev + 1) % photos.length);
   };
 
   const handlePrevPhoto = (e) => {
     e.stopPropagation();
-    if (album?.photos?.length) {
-      setActivePhotoIndex((prev) => (prev - 1 + album.photos.length) % album.photos.length);
-    }
+    if (photos.length) setActivePhotoIndex((prev) => (prev - 1 + photos.length) % photos.length);
   };
 
   if (loading) {
@@ -66,12 +63,10 @@ const AlbumDetail = () => {
           <ImageIcon size={32} />
         </div>
         <h1 className="text-2xl font-bold text-slate-800 mb-2">Album Not Found</h1>
-        <p className="text-slate-600 mb-6 text-sm">
-          The photo collection you requested could not be located.
-        </p>
+        <p className="text-slate-600 mb-6 text-sm">The requested photo album could not be located.</p>
         <Link
           to="/gallery"
-          className="inline-flex items-center px-6 py-2.5 bg-blue-900 text-white rounded-xl text-sm font-semibold hover:bg-blue-800 transition"
+          className="inline-flex items-center px-6 py-2.5 bg-blue-900 text-white rounded-xl text-sm font-semibold"
         >
           <ArrowLeft size={16} className="mr-2" />
           Back to School Gallery
@@ -82,115 +77,96 @@ const AlbumDetail = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
-      {/* Header Banner */}
       <section className="bg-gradient-to-r from-blue-900 to-indigo-900 text-white py-12 md:py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <Link
-              to="/gallery"
-              className="inline-flex items-center text-blue-200 text-xs md:text-sm font-semibold mb-4 hover:text-white transition-colors"
-            >
-              <ArrowLeft size={16} className="mr-1.5" />
-              Back to Gallery
-            </Link>
-
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-200 border border-blue-400/30">
-                {album.category || "Campus Event"}
+        <div className="container mx-auto px-4 max-w-5xl">
+          <Link
+            to="/gallery"
+            className="inline-flex items-center text-blue-200 text-xs md:text-sm font-semibold mb-4 hover:text-white"
+          >
+            <ArrowLeft size={16} className="mr-1.5" />
+            Back to Gallery
+          </Link>
+          <div className="flex flex-wrap items-center gap-3 mb-3 text-xs text-blue-200">
+            <span className="px-3 py-1 rounded-full font-bold bg-blue-500/20 border border-blue-400/30">
+              {album.category || 'Campus'}
+            </span>
+            <span className="flex items-center gap-1">
+              <Calendar size={13} />
+              {new Date(album.eventDate || album.createdAt).toLocaleDateString()}
+            </span>
+            {album.location && (
+              <span className="flex items-center gap-1">
+                <MapPin size={13} />
+                {album.location}
               </span>
-              <span className="text-xs text-blue-200 flex items-center">
-                <Calendar size={13} className="mr-1" />
-                {album.eventDate || new Date(album.createdAt).toLocaleDateString()}
-              </span>
-            </div>
-
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold mb-4">
-              {album.name}
-            </h1>
-
-            <p className="text-blue-100 text-sm md:text-base leading-relaxed max-w-3xl">
-              {album.description}
-            </p>
+            )}
           </div>
+          <h1 className="text-3xl md:text-4xl font-extrabold mb-3">{album.title}</h1>
+          <p className="text-blue-100 text-sm md:text-base max-w-3xl">{album.description}</p>
         </div>
       </section>
 
-      {/* Photos Grid */}
       <div className="container mx-auto px-4 max-w-6xl mt-8">
-        <div className="flex items-center justify-between mb-6">
-          <div className="text-slate-600 text-sm font-semibold">
-            {album.photos?.length || 0} Photographs
+        {photos.length === 0 ? (
+          <div className="bg-white rounded-2xl p-12 text-center border border-slate-200 text-slate-500">
+            No photos uploaded in this album yet.
           </div>
-          <div className="text-xs text-slate-500">
-            Click any photo to view full-screen
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {album.photos?.map((photo, index) => (
-            <div
-              key={index}
-              onClick={() => setActivePhotoIndex(index)}
-              className="group relative cursor-pointer overflow-hidden rounded-2xl bg-white shadow-md hover:shadow-2xl transition-all duration-300 aspect-[4/3] border border-slate-100"
-            >
-              <img
-                src={photo}
-                alt={`${album.name} - Photo ${index + 1}`}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                onError={(e) => {
-                  e.target.src = "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800";
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4">
-                <span className="text-white text-xs font-semibold">
-                  Photo #{index + 1}
-                </span>
-                <span className="p-2 bg-white/20 backdrop-blur-md rounded-lg text-white">
-                  <Maximize2 size={16} />
-                </span>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {photos.map((photo, index) => (
+              <div
+                key={photo._id || index}
+                onClick={() => setActivePhotoIndex(index)}
+                className="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition"
+              >
+                <div className="aspect-[4/3] overflow-hidden bg-slate-100">
+                  <img
+                    src={resolveMediaUrl(photo.url)}
+                    alt={photo.caption || album.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                </div>
+                {photo.caption && (
+                  <p className="p-3 text-xs font-medium text-slate-700">{photo.caption}</p>
+                )}
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
-      {activePhotoIndex !== null && (
+      {/* Lightbox */}
+      {activePhotoIndex !== null && photos[activePhotoIndex] && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setActivePhotoIndex(null)}
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
         >
           <button
             onClick={() => setActivePhotoIndex(null)}
-            className="absolute top-5 right-5 p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition z-10"
+            className="absolute top-5 right-5 text-white/80 hover:text-white p-2"
           >
-            <X size={24} />
+            <X size={28} />
           </button>
-
           <button
             onClick={handlePrevPhoto}
-            className="absolute left-4 p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition z-10"
+            className="absolute left-4 text-white/80 hover:text-white p-3 rounded-full bg-white/10"
           >
             <ChevronLeft size={28} />
           </button>
-
-          <div
-            className="max-w-5xl max-h-[85vh] relative flex flex-col items-center"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="max-w-4xl max-h-[85vh] text-center" onClick={(e) => e.stopPropagation()}>
             <img
-              src={album.photos[activePhotoIndex]}
-              alt={`${album.name} full view`}
-              className="max-w-full max-h-[75vh] object-contain rounded-xl shadow-2xl"
+              src={resolveMediaUrl(photos[activePhotoIndex].url)}
+              alt={photos[activePhotoIndex].caption || album.title}
+              className="max-h-[75vh] mx-auto rounded-xl object-contain"
             />
-            <div className="mt-4 text-center text-white text-sm">
-              <span className="font-semibold">{album.name}</span> • Photo {activePhotoIndex + 1} of {album.photos.length}
-            </div>
+            {photos[activePhotoIndex].caption && (
+              <p className="text-white text-sm mt-3">{photos[activePhotoIndex].caption}</p>
+            )}
           </div>
-
           <button
             onClick={handleNextPhoto}
-            className="absolute right-4 p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition z-10"
+            className="absolute right-4 text-white/80 hover:text-white p-3 rounded-full bg-white/10"
           >
             <ChevronRight size={28} />
           </button>

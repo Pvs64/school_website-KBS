@@ -1,0 +1,51 @@
+import {
+  Award,
+  BookOpen,
+  Brain,
+  CalendarDays,
+  CheckCircle,
+  Clock,
+  Flag,
+  FlaskConical,
+  Globe,
+  GraduationCap,
+  HeartHandshake,
+  Laptop,
+  Library,
+  MapPin,
+  Shield,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  TrendingUp,
+  Users,
+  AlertTriangle,
+} from 'lucide-react';
+
+export const renderIcon = (key, props = {}) => {
+  const map = {
+    users: Users,
+    award: Award,
+    graduation: GraduationCap,
+    globe: Globe,
+    book: BookOpen,
+    map: MapPin,
+    sparkles: Sparkles,
+    clock: Clock,
+    flag: Flag,
+    calendar: CalendarDays,
+    star: Star,
+    trending: TrendingUp,
+    heart: HeartHandshake,
+    flask: FlaskConical,
+    laptop: Laptop,
+    library: Library,
+    brain: Brain,
+    'shield-check': ShieldCheck,
+    shield: Shield,
+    'alert-triangle': AlertTriangle,
+    'check-circle': CheckCircle,
+  };
+  const Icon = map[key] || Sparkles;
+  return <Icon {...props} />;
+};
