@@ -7,9 +7,9 @@ import {
   FileText,
   GraduationCap,
   Eye,
-  X,
 } from 'lucide-react';
 import { admissionsApi, cmsApi, resolveMediaUrl } from '../../services/api';
+import AdminModal from '../../components/admin/AdminModal';
 import uploadService from '../../services/uploadService';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import ToastBanner from '../../components/admin/ToastBanner';
@@ -681,23 +681,19 @@ const AdmissionsManagement = () => {
       )}
 
       {/* Application Detail Modal */}
-      {selectedEnquiry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
-              <div>
-                <span className="font-mono text-xs font-bold text-blue-700">
-                  {selectedEnquiry.applicationNumber}
-                </span>
-                <h3 className="text-lg font-extrabold text-slate-900">{selectedEnquiry.studentName}</h3>
-                <p className="text-xs text-slate-500">
-                  Applying for {selectedEnquiry.gradeApplying} ({selectedEnquiry.academicYear})
-                </p>
-              </div>
-              <button type="button" onClick={() => setSelectedEnquiry(null)} className="p-1 text-slate-400">
-                <X size={20} />
-              </button>
-            </div>
+      <AdminModal
+        open={Boolean(selectedEnquiry)}
+        title={selectedEnquiry?.studentName || 'Application Details'}
+        subtitle={
+          selectedEnquiry
+            ? `${selectedEnquiry.applicationNumber} • Applying for ${selectedEnquiry.gradeApplying} (${selectedEnquiry.academicYear})`
+            : ''
+        }
+        onClose={() => setSelectedEnquiry(null)}
+        maxWidth="xl"
+      >
+        {selectedEnquiry && (
+          <div className="space-y-4">
 
             <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 rounded-xl p-4 border border-slate-200/80">
               <div>
@@ -781,8 +777,8 @@ const AdmissionsManagement = () => {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </AdminModal>
 
       <ConfirmDialog
         isOpen={Boolean(confirmDelete)}

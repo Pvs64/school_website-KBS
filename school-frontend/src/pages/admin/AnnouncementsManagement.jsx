@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Edit3, Trash2, X, FileText, Star, Bell } from 'lucide-react';
+import { Plus, Edit3, Trash2, FileText, Star, Bell } from 'lucide-react';
 import { announcementsApi, resolveMediaUrl } from '../../services/api';
+import AdminModal from '../../components/admin/AdminModal';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import ToastBanner from '../../components/admin/ToastBanner';
 import PageHeader from '../../components/admin/PageHeader';
@@ -269,17 +270,12 @@ const AnnouncementsManagement = () => {
         }}
       />
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editing ? 'Edit Announcement' : 'New Announcement'}
-              </h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="p-1 text-slate-400">
-                <X size={20} />
-              </button>
-            </div>
+      <AdminModal
+        open={modalOpen}
+        title={editing ? 'Edit Announcement' : 'New Announcement'}
+        onClose={() => setModalOpen(false)}
+        maxWidth="2xl"
+      >
 
             <form onSubmit={handleSave} className="space-y-4">
               <FormField
@@ -404,9 +400,7 @@ const AnnouncementsManagement = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AdminModal>
 
       <ConfirmDialog
         isOpen={Boolean(confirmDelete)}

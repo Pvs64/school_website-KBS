@@ -10,6 +10,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { eventsApi, resolveMediaUrl } from '../services/api';
+import PageHero from '../components/common/PageHero';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const EventsPage = () => {
   const [events, setEvents] = useState([]);
@@ -57,23 +59,12 @@ const EventsPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
-      <section className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white py-14 md:py-20">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
-          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-white/10 text-blue-200 text-xs font-semibold uppercase tracking-wider mb-4 border border-white/10">
-            <CalendarDays size={14} className="mr-2 text-yellow-300" />
-            School Calendar &amp; Activities
-          </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-4">
-            Events &amp;{' '}
-            <span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent">
-              Celebrations
-            </span>
-          </h1>
-          <p className="text-blue-100 text-sm md:text-base">
-            Explore upcoming campus activities, examinations, PTMs, and photo memories from past events.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="School Calendar & Activities"
+        title="Events &"
+        highlight="Celebrations"
+        description="Explore upcoming campus activities, examinations, PTMs, and photo memories from past events."
+      />
 
       <div className="container mx-auto px-4 max-w-6xl -mt-6">
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 md:p-5 mb-8 space-y-4">
@@ -132,9 +123,7 @@ const EventsPage = () => {
         </div>
 
         {loading ? (
-          <div className="text-center py-20">
-            <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-blue-200 border-t-blue-700" />
-          </div>
+          <LoadingSpinner label="Loading events..." />
         ) : filtered.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 text-center border border-slate-200 text-slate-500">
             No events found in this view.

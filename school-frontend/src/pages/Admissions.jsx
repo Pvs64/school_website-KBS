@@ -11,6 +11,7 @@ import {
 import { cmsApi, resolveMediaUrl } from '../services/api';
 import { renderIcon } from '../utils/iconMap';
 import AdmissionModal from '../components/common/AdmissionModal';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const Admissions = () => {
   const [content, setContent] = useState(null);
@@ -26,11 +27,7 @@ const Admissions = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-2 border-blue-200 border-t-blue-700" />
-      </div>
-    );
+    return <LoadingSpinner fullScreen label="Loading admissions..." />;
   }
 
   const allClasses = (content?.classGroups || []).flatMap((g) => (g.classes || []).map((c) => c.name));

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Mail, Trash2, Eye, Download, CheckCircle, X } from 'lucide-react';
+import { Mail, Trash2, Eye, Download, CheckCircle } from 'lucide-react';
 import { contactApi } from '../../services/api';
+import AdminModal from '../../components/admin/AdminModal';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import ToastBanner from '../../components/admin/ToastBanner';
 import PageHeader from '../../components/admin/PageHeader';
@@ -258,20 +259,19 @@ const ContactManagement = () => {
         }}
       />
 
-      {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-4">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">{selected.subject}</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  From {selected.name} ({selected.email}) {selected.phone ? `• ${selected.phone}` : ''}
-                </p>
-              </div>
-              <button type="button" onClick={() => setSelected(null)} className="p-1 text-slate-400">
-                <X size={20} />
-              </button>
-            </div>
+      <AdminModal
+        open={Boolean(selected)}
+        title={selected?.subject || 'Contact Message'}
+        subtitle={
+          selected
+            ? `From ${selected.name} (${selected.email})${selected.phone ? ` • ${selected.phone}` : ''}`
+            : ''
+        }
+        onClose={() => setSelected(null)}
+        maxWidth="lg"
+      >
+        {selected && (
+          <div className="space-y-4">
 
             <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-700 whitespace-pre-wrap leading-relaxed border border-slate-200/70">
               {selected.message}
@@ -319,8 +319,8 @@ const ContactManagement = () => {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </AdminModal>
 
       <ConfirmDialog
         isOpen={Boolean(confirmDelete)}

@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Image as ImageIcon,
-  Camera,
   Calendar,
   ArrowRight,
   MapPin,
 } from 'lucide-react';
 import { galleryApi, resolveMediaUrl } from '../services/api';
+import PageHero from '../components/common/PageHero';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const Gallery = () => {
   const [albums, setAlbums] = useState([]);
@@ -29,23 +30,12 @@ const Gallery = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
-      <section className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white py-16 md:py-20">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
-          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-white/10 text-blue-200 text-xs font-semibold uppercase tracking-wider mb-4 border border-white/10">
-            <Camera size={14} className="mr-2 text-yellow-300" />
-            Memories &amp; Milestones
-          </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
-            School{' '}
-            <span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent">
-              Photo Gallery
-            </span>
-          </h1>
-          <p className="text-blue-100 text-sm md:text-base">
-            Explore our latest school events, celebrations, science fairs, and campus moments.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Memories & Milestones"
+        title="School"
+        highlight="Photo Gallery"
+        description="Explore our latest school events, celebrations, science fairs, and campus moments."
+      />
 
       <div className="container mx-auto px-4 -mt-6">
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 mb-8 flex flex-wrap justify-center gap-2">
@@ -65,9 +55,7 @@ const Gallery = () => {
         </div>
 
         {loading ? (
-          <div className="text-center py-20">
-            <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-blue-200 border-t-blue-700" />
-          </div>
+          <LoadingSpinner label="Loading photo gallery..." />
         ) : filtered.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
             <ImageIcon size={36} className="mx-auto text-slate-300 mb-2" />

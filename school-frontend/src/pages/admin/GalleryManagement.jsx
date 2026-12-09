@@ -4,7 +4,6 @@ import {
   Plus,
   Edit3,
   Trash2,
-  X,
   Image as ImageIcon,
   Eye,
   EyeOff,
@@ -17,6 +16,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { galleryApi, resolveMediaUrl } from '../../services/api';
+import AdminModal from '../../components/admin/AdminModal';
 import ImageUploader from '../../components/admin/ImageUploader';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import ToastBanner from '../../components/admin/ToastBanner';
@@ -612,18 +612,12 @@ const GalleryManagement = () => {
         </>
       )}
 
-      {/* Create / Edit Album Modal */}
-      {albumModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editingAlbum ? 'Edit Album Details' : 'Create New Event Album'}
-              </h3>
-              <button type="button" onClick={() => setAlbumModalOpen(false)} className="p-1 text-slate-400">
-                <X size={20} />
-              </button>
-            </div>
+      <AdminModal
+        open={albumModalOpen}
+        title={editingAlbum ? 'Edit Album Details' : 'Create New Event Album'}
+        onClose={() => setAlbumModalOpen(false)}
+        maxWidth="xl"
+      >
 
             <form onSubmit={handleSaveAlbum} className="space-y-4">
               <ImageUploader
@@ -705,9 +699,7 @@ const GalleryManagement = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AdminModal>
 
       <ConfirmDialog
         isOpen={Boolean(confirmDeleteAlbum)}

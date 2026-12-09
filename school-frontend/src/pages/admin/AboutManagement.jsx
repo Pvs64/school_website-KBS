@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Trash2, Save, Edit3, X, ShieldCheck, Info } from 'lucide-react';
+import { Plus, Trash2, Save, Edit3, ShieldCheck, Info } from 'lucide-react';
 import { cmsApi, committeesApi } from '../../services/api';
+import AdminModal from '../../components/admin/AdminModal';
 import ToastBanner from '../../components/admin/ToastBanner';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import PageHeader from '../../components/admin/PageHeader';
@@ -482,18 +483,13 @@ const AboutManagement = () => {
         )}
       </AdminCard>
 
-      {committeeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editingCommittee ? 'Edit Committee' : 'Add Committee'}
-              </h3>
-              <button type="button" onClick={() => setCommitteeModal(false)} className="p-1 text-slate-400">
-                <X size={20} />
-              </button>
-            </div>
-            <form onSubmit={handleSaveCommittee} className="space-y-4">
+      <AdminModal
+        open={committeeModal}
+        title={editingCommittee ? 'Edit Committee' : 'Add Committee'}
+        onClose={() => setCommitteeModal(false)}
+        maxWidth="xl"
+      >
+        <form onSubmit={handleSaveCommittee} className="space-y-4">
               <FormField
                 label="Committee Name"
                 required
@@ -548,10 +544,8 @@ const AboutManagement = () => {
                   Save Committee
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </AdminModal>
 
       <ConfirmDialog
         isOpen={Boolean(confirmDelete)}

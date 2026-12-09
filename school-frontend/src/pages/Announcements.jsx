@@ -4,12 +4,13 @@ import {
   Bell,
   Search,
   Calendar,
-  ArrowLeft,
-  AlertCircle,
   FileText,
   X,
 } from 'lucide-react';
 import { announcementsApi, resolveMediaUrl } from '../services/api';
+import PageHero from '../components/common/PageHero';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import ErrorState from '../components/common/ErrorState';
 
 const Announcements = () => {
   const [announcements, setAnnouncements] = useState([]);
@@ -51,26 +52,12 @@ const Announcements = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
-      <section className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white py-14 md:py-20">
-        <div className="container mx-auto px-4 text-center max-w-4xl">
-          <Link
-            to="/"
-            className="inline-flex items-center text-blue-200 text-xs md:text-sm font-semibold mb-4 hover:text-white"
-          >
-            <ArrowLeft size={16} className="mr-1.5" />
-            Back to Home
-          </Link>
-          <h1 className="text-3xl md:text-5xl font-extrabold mb-4">
-            Official School{' '}
-            <span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent">
-              Notices &amp; Circulars
-            </span>
-          </h1>
-          <p className="text-sm md:text-base text-blue-100 max-w-2xl mx-auto">
-            Stay informed about examinations, admission updates, school events, and administrative circulars.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="School Circulars"
+        title="Official School"
+        highlight="Notices & Circulars"
+        description="Stay informed about examinations, admission updates, school events, and administrative circulars."
+      />
 
       <div className="container mx-auto px-4 max-w-6xl -mt-6">
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 md:p-6 mb-8 flex flex-col md:flex-row gap-4 items-center justify-between">
@@ -102,17 +89,15 @@ const Announcements = () => {
         </div>
 
         {loading ? (
-          <div className="text-center py-20 bg-white rounded-2xl border border-slate-200">
-            <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-blue-200 border-t-blue-600" />
+          <div className="bg-white rounded-2xl border border-slate-200">
+            <LoadingSpinner label="Loading announcements..." />
           </div>
         ) : error ? (
-          <div className="text-center py-16 bg-red-50 text-red-700 rounded-2xl border border-red-200 p-6">
-            <AlertCircle size={36} className="mx-auto mb-2" />
-            <p className="font-semibold">{error}</p>
-            <button onClick={fetchData} className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm">
-              Retry
-            </button>
-          </div>
+          <ErrorState
+            title="Unable to load announcements"
+            message={error}
+            onRetry={fetchData}
+          />
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
             <Bell size={36} className="mx-auto text-slate-300 mb-2" />

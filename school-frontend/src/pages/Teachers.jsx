@@ -13,6 +13,8 @@ import {
   X,
 } from 'lucide-react';
 import { teachersApi, resolveMediaUrl } from '../services/api';
+import PageHero from '../components/common/PageHero';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const Teachers = () => {
   const [teachers, setTeachers] = useState([]);
@@ -61,37 +63,27 @@ const Teachers = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
-      <section className="bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white py-16 md:py-20">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
-          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-200 mb-3">
-            Our Dedicated Educators
-          </p>
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-4">
-            Meet Our{' '}
-            <span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent">
-              Faculty Team
-            </span>
-          </h1>
-          <p className="text-blue-100 text-sm md:text-base">
-            Experienced, qualified mentors guiding students toward academic excellence and strong character.
-          </p>
-
-          <div className="grid grid-cols-3 gap-4 mt-8 max-w-lg mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
-            <div>
-              <div className="text-2xl font-extrabold">{teachers.length}</div>
-              <div className="text-xs text-blue-200">Faculty</div>
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold">{avgExp}+ yrs</div>
-              <div className="text-xs text-blue-200">Avg. Experience</div>
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold">{Math.max(0, sections.length - 1)}</div>
-              <div className="text-xs text-blue-200">Wings</div>
-            </div>
+      <PageHero
+        eyebrow="Our Dedicated Educators"
+        title="Meet Our"
+        highlight="Faculty Team"
+        description="Experienced, qualified mentors guiding students toward academic excellence and strong character."
+      >
+        <div className="grid grid-cols-3 gap-4 mt-8 max-w-lg mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 text-center">
+          <div>
+            <div className="text-2xl font-extrabold">{teachers.length}</div>
+            <div className="text-xs text-blue-200">Faculty</div>
+          </div>
+          <div>
+            <div className="text-2xl font-extrabold">{avgExp}+ yrs</div>
+            <div className="text-xs text-blue-200">Avg. Experience</div>
+          </div>
+          <div>
+            <div className="text-2xl font-extrabold">{Math.max(0, sections.length - 1)}</div>
+            <div className="text-xs text-blue-200">Wings</div>
           </div>
         </div>
-      </section>
+      </PageHero>
 
       <div className="container mx-auto px-4 -mt-6">
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 md:p-5 mb-8 grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -145,9 +137,7 @@ const Teachers = () => {
         </div>
 
         {loading ? (
-          <div className="text-center py-20">
-            <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-blue-200 border-t-blue-700" />
-          </div>
+          <LoadingSpinner label="Loading faculty directory..." />
         ) : filtered.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
             <Users size={36} className="mx-auto text-slate-300 mb-2" />

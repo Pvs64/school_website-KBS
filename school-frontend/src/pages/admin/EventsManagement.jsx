@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Edit3, Trash2, X, CalendarDays, MapPin, Image as ImageIcon } from 'lucide-react';
+import { Plus, Edit3, Trash2, CalendarDays, MapPin, Image as ImageIcon } from 'lucide-react';
 import { eventsApi, galleryApi } from '../../services/api';
+import AdminModal from '../../components/admin/AdminModal';
 import ImageUploader from '../../components/admin/ImageUploader';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import ToastBanner from '../../components/admin/ToastBanner';
@@ -282,15 +283,12 @@ const EventsManagement = () => {
         }}
       />
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-              <h3 className="text-lg font-bold text-slate-900">{editing ? 'Edit Event' : 'Create Event'}</h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="p-1 text-slate-400">
-                <X size={20} />
-              </button>
-            </div>
+      <AdminModal
+        open={modalOpen}
+        title={editing ? 'Edit Event' : 'Create Event'}
+        onClose={() => setModalOpen(false)}
+        maxWidth="2xl"
+      >
 
             <form onSubmit={handleSave} className="space-y-4">
               <ImageUploader
@@ -423,9 +421,7 @@ const EventsManagement = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AdminModal>
 
       <ConfirmDialog
         isOpen={Boolean(confirmDelete)}

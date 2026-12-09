@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { cmsApi, resolveMediaUrl } from '../services/api';
 import { renderIcon } from '../utils/iconMap';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const Academics = () => {
   const [content, setContent] = useState(null);
@@ -32,11 +33,7 @@ const Academics = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-2 border-blue-200 border-t-blue-700" />
-      </div>
-    );
+    return <LoadingSpinner fullScreen label="Loading academics..." />;
   }
 
   const wings = content?.wings || [];
