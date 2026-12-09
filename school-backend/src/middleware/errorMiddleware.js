@@ -1,3 +1,5 @@
+const { captureException } = require('../utils/errorMonitor');
+
 class ApiError extends Error {
   constructor(statusCode, message, { code = 'API_ERROR', details = null } = {}) {
     super(message);
@@ -57,11 +59,10 @@ const errorHandler = (err, req, res, next) => {
   }
 
   if (statusCode >= 500) {
-    console.error('[Server Error]', {
+    captureException(err, {
       requestId: req.requestId,
       method: req.method,
       path: req.originalUrl,
-      message: err.message,
     });
   }
 

@@ -11,6 +11,9 @@ const cacheService = require('./src/services/cacheService');
 const { apiLimiter } = require('./src/middleware/rateLimiters');
 const { sanitizeRequest, verifyCsrfOrigin } = require('./src/middleware/securityMiddleware');
 const { notFound, errorHandler, ApiError } = require('./src/middleware/errorMiddleware');
+const { requestLogger } = require('./src/utils/logger');
+const { registerProcessHandlers } = require('./src/utils/errorMonitor');
+const { getLiveness, getReadiness } = require('./src/controllers/healthController');
 
 const authRoutes = require('./src/routes/authRoutes');
 const uploadRoutes = require('./src/routes/uploadRoutes');
@@ -55,10 +58,17 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Requested-With',
+      'Idempotency-Key',
+      'X-Idempotency-Key',
+    ],
   })
 );
 
+app.use(requestLogger);
 app.use(cookieParser());
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
@@ -80,16 +90,8 @@ app.get('/', (req, res) => {
   });
 });
 
-app.get('/api/health', (req, res) => {
-  const dbReady = mongoose.connection.readyState === 1;
-  res.status(dbReady ? 200 : 503).json({
-    success: dbReady,
-    status: dbReady ? 'healthy' : 'degraded',
-    database: dbReady ? 'connected' : 'disconnected',
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
-  });
-});
+app.get('/api/health', getLiveness);
+app.get('/api/health/ready', getReadiness);
 
 // Rate limit API traffic
 app.use('/api', apiLimiter);
@@ -141,6 +143,7 @@ const startServer = async () => {
 };
 
 if (require.main === module) {
+  registerProcessHandlers();
   startServer();
 }
 
