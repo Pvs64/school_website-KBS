@@ -15,5 +15,10 @@ export default defineConfig(({ mode }) => {
         '/defaults': { target: proxyTarget, changeOrigin: true },
       },
     },
+    test: {
+      environment: 'jsdom',
+      setupFiles: './src/test/setup.js',
+      include: ['src/**/__tests__/**/*.test.{js,jsx}'],
+    },
   };
 });
