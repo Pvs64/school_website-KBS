@@ -16,7 +16,13 @@ export const SiteSettingsProvider = ({ children }) => {
       const data = res.data?.data || null;
       setSettings(data);
       if (data?.schoolName) {
-        document.title = data.schoolName;
+        document.title = data.affiliationText
+          ? `${data.schoolName} | ${data.affiliationText}`
+          : data.schoolName;
+      }
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && (data?.footer?.description || data?.tagline)) {
+        metaDesc.setAttribute('content', data.footer?.description || data.tagline);
       }
     } catch (err) {
       setError(err.response?.data?.error || 'Unable to load website settings');

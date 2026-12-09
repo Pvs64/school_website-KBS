@@ -87,10 +87,11 @@ const signAuthToken = (user) => {
 
 const getCookieOptions = () => {
   const isProd = process.env.NODE_ENV === 'production';
+  const sameSite = process.env.COOKIE_SAME_SITE || (isProd ? 'none' : 'lax');
   return {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'strict' : 'lax',
+    secure: isProd || sameSite === 'none',
+    sameSite,
     maxAge: 24 * 60 * 60 * 1000,
     path: '/',
   };
