@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Plus, Trash2, Save, Edit3, X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Plus, Trash2, Save, Edit3, X, ShieldCheck, Info } from 'lucide-react';
 import { cmsApi, committeesApi } from '../../services/api';
 import ToastBanner from '../../components/admin/ToastBanner';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
+import PageHeader from '../../components/admin/PageHeader';
+import AdminCard from '../../components/admin/AdminCard';
+import FormField from '../../components/admin/FormField';
+import EmptyState from '../../components/admin/EmptyState';
 
 const emptyCommittee = {
   name: '',
@@ -28,7 +32,7 @@ const AboutManagement = () => {
   const [committeeForm, setCommitteeForm] = useState(emptyCommittee);
   const [confirmDelete, setConfirmDelete] = useState(null);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const [aboutRes, commRes] = await Promise.all([
@@ -42,11 +46,11 @@ const AboutManagement = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const handleSaveAbout = async (e) => {
     e.preventDefault();
@@ -125,103 +129,90 @@ const AboutManagement = () => {
   };
 
   if (loading || !about) {
-    return <div className="p-10 text-center text-sm text-slate-500">Loading About content...</div>;
+    return (
+      <AdminCard>
+        <div className="py-10 text-center text-sm text-slate-500">Loading About content...</div>
+      </AdminCard>
+    );
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-2xl font-extrabold text-slate-900">About Page & Committees</h2>
-        <p className="text-sm text-slate-500">Manage school introduction, vision, mission, core values, history, achievements, and committees</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="About Page & Committees"
+        subtitle="Manage school introduction, vision, mission, core values, history, infrastructure highlights, and committees"
+      />
 
       <ToastBanner notice={notice} onDismiss={() => setNotice(null)} />
 
-      <form onSubmit={handleSaveAbout} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-sm">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Hero Eyebrow</label>
-            <input
-              type="text"
-              value={about.heroEyebrow || ''}
-              onChange={(e) => setAbout({ ...about, heroEyebrow: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Hero Title & Highlight</label>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
+      <form onSubmit={handleSaveAbout} className="space-y-6">
+        <AdminCard title="Hero, Introduction & History" icon={Info}>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <FormField
+                label="Hero Eyebrow"
+                value={about.heroEyebrow || ''}
+                onChange={(e) => setAbout({ ...about, heroEyebrow: e.target.value })}
+              />
+              <FormField
+                label="Hero Title"
                 value={about.heroTitle || ''}
                 onChange={(e) => setAbout({ ...about, heroTitle: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"
               />
-              <input
-                type="text"
+              <FormField
+                label="Hero Highlight"
                 value={about.heroHighlight || ''}
                 onChange={(e) => setAbout({ ...about, heroHighlight: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"
               />
             </div>
-          </div>
-        </div>
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Hero Description</label>
-          <textarea
-            rows={2}
-            value={about.heroDescription || ''}
-            onChange={(e) => setAbout({ ...about, heroDescription: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-          />
-        </div>
+            <FormField
+              as="textarea"
+              label="Hero Description"
+              rows={2}
+              value={about.heroDescription || ''}
+              onChange={(e) => setAbout({ ...about, heroDescription: e.target.value })}
+            />
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">School Introduction</label>
-          <textarea
-            rows={3}
-            value={about.schoolIntroduction || ''}
-            onChange={(e) => setAbout({ ...about, schoolIntroduction: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-          />
-        </div>
+            <FormField
+              as="textarea"
+              label="School Introduction"
+              rows={3}
+              value={about.schoolIntroduction || ''}
+              onChange={(e) => setAbout({ ...about, schoolIntroduction: e.target.value })}
+            />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Our Mission</label>
-            <textarea
-              rows={4}
-              value={about.missionText || ''}
-              onChange={(e) => setAbout({ ...about, missionText: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                as="textarea"
+                label="Our Mission"
+                rows={4}
+                value={about.missionText || ''}
+                onChange={(e) => setAbout({ ...about, missionText: e.target.value })}
+              />
+              <FormField
+                as="textarea"
+                label="Our Vision"
+                rows={4}
+                value={about.visionText || ''}
+                onChange={(e) => setAbout({ ...about, visionText: e.target.value })}
+              />
+            </div>
+
+            <FormField
+              as="textarea"
+              label="School History"
+              rows={3}
+              value={about.historyText || ''}
+              onChange={(e) => setAbout({ ...about, historyText: e.target.value })}
             />
           </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Our Vision</label>
-            <textarea
-              rows={4}
-              value={about.visionText || ''}
-              onChange={(e) => setAbout({ ...about, visionText: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-        </div>
+        </AdminCard>
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">School History</label>
-          <textarea
-            rows={3}
-            value={about.historyText || ''}
-            onChange={(e) => setAbout({ ...about, historyText: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-          />
-        </div>
-
-        {/* Core Values */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-slate-800">Core Values</h3>
+        <AdminCard
+          title="Core Values"
+          subtitle="Pillars displayed on the About page"
+          headerRight={
             <button
               type="button"
               onClick={() =>
@@ -237,75 +228,205 @@ const AboutManagement = () => {
             >
               <Plus size={14} /> Add Value
             </button>
-          </div>
+          }
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {(about.coreValues || []).map((val, idx) => (
-              <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 relative">
+              <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 relative">
                 <button
                   type="button"
                   onClick={() =>
                     setAbout({ ...about, coreValues: about.coreValues.filter((_, i) => i !== idx) })
                   }
-                  className="absolute top-2 right-2 text-red-500 p-1"
+                  className="absolute top-2.5 right-2.5 text-red-500 p-1"
                 >
                   <Trash2 size={14} />
                 </button>
-                <input
-                  type="text"
-                  placeholder="Title"
+                <FormField
+                  label="Title"
                   value={val.title || ''}
                   onChange={(e) => {
                     const next = [...about.coreValues];
                     next[idx] = { ...next[idx], title: e.target.value };
                     setAbout({ ...about, coreValues: next });
                   }}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-semibold bg-white"
                 />
-                <textarea
+                <FormField
+                  as="textarea"
+                  label="Description"
                   rows={2}
-                  placeholder="Description"
                   value={val.description || ''}
                   onChange={(e) => {
                     const next = [...about.coreValues];
                     next[idx] = { ...next[idx], description: e.target.value };
                     setAbout({ ...about, coreValues: next });
                   }}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
                 />
                 <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Stat (e.g. 95%)"
+                  <FormField
+                    label="Stat (e.g. 95%)"
                     value={val.stats || ''}
                     onChange={(e) => {
                       const next = [...about.coreValues];
                       next[idx] = { ...next[idx], stats: e.target.value };
                       setAbout({ ...about, coreValues: next });
                     }}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
                   />
-                  <input
-                    type="text"
-                    placeholder="Label (e.g. Pass Rate)"
+                  <FormField
+                    label="Stat Label"
                     value={val.statsLabel || ''}
                     onChange={(e) => {
                       const next = [...about.coreValues];
                       next[idx] = { ...next[idx], statsLabel: e.target.value };
                       setAbout({ ...about, coreValues: next });
                     }}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
                   />
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </AdminCard>
 
-        <div className="flex justify-end pt-4 border-t border-slate-100">
+        <AdminCard
+          title="Infrastructure & Achievements"
+          subtitle="Highlights shown below leadership profiles"
+          headerRight={
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  setAbout({
+                    ...about,
+                    infrastructureHighlights: [
+                      ...(about.infrastructureHighlights || []),
+                      { title: '', description: '' },
+                    ],
+                  })
+                }
+                className="text-xs font-bold text-blue-600 flex items-center gap-1"
+              >
+                <Plus size={14} /> Add Facility Highlight
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setAbout({
+                    ...about,
+                    achievements: [...(about.achievements || []), { title: '', year: '', description: '' }],
+                  })
+                }
+                className="text-xs font-bold text-amber-700 flex items-center gap-1"
+              >
+                <Plus size={14} /> Add Achievement
+              </button>
+            </div>
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <h4 className="text-xs font-bold uppercase text-slate-500">Infrastructure Highlights</h4>
+              {(about.infrastructureHighlights || []).map((item, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 relative">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setAbout({
+                        ...about,
+                        infrastructureHighlights: about.infrastructureHighlights.filter((_, i) => i !== idx),
+                      })
+                    }
+                    className="absolute top-2 right-2 text-red-500 p-1"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                  <input
+                    type="text"
+                    placeholder="Title"
+                    value={item.title || ''}
+                    onChange={(e) => {
+                      const next = [...about.infrastructureHighlights];
+                      next[idx] = { ...next[idx], title: e.target.value };
+                      setAbout({ ...about, infrastructureHighlights: next });
+                    }}
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white pr-7"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Description"
+                    value={item.description || ''}
+                    onChange={(e) => {
+                      const next = [...about.infrastructureHighlights];
+                      next[idx] = { ...next[idx], description: e.target.value };
+                      setAbout({ ...about, infrastructureHighlights: next });
+                    }}
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="text-xs font-bold uppercase text-slate-500">School Achievements</h4>
+              {(about.achievements || []).map((item, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-amber-50/40 border border-amber-200 space-y-2 relative">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setAbout({
+                        ...about,
+                        achievements: about.achievements.filter((_, i) => i !== idx),
+                      })
+                    }
+                    className="absolute top-2 right-2 text-red-500 p-1"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                  <div className="grid grid-cols-3 gap-2 pr-7">
+                    <input
+                      type="text"
+                      placeholder="Achievement Title"
+                      value={item.title || ''}
+                      onChange={(e) => {
+                        const next = [...about.achievements];
+                        next[idx] = { ...next[idx], title: e.target.value };
+                        setAbout({ ...about, achievements: next });
+                      }}
+                      className="col-span-2 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Year"
+                      value={item.year || ''}
+                      onChange={(e) => {
+                        const next = [...about.achievements];
+                        next[idx] = { ...next[idx], year: e.target.value };
+                        setAbout({ ...about, achievements: next });
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Description"
+                    value={item.description || ''}
+                    onChange={(e) => {
+                      const next = [...about.achievements];
+                      next[idx] = { ...next[idx], description: e.target.value };
+                      setAbout({ ...about, achievements: next });
+                    }}
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </AdminCard>
+
+        <div className="flex justify-end">
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm disabled:opacity-60"
           >
             <Save size={16} />
             {saving ? 'Saving...' : 'Save About Page Content'}
@@ -313,46 +434,53 @@ const AboutManagement = () => {
         </div>
       </form>
 
-      {/* Committees Management */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-lg font-bold text-slate-900">School Committees</h3>
-            <p className="text-xs text-slate-500">Manage Disciplinary, POCSO, Child Protection, Safety and other committees</p>
-          </div>
+      {/* Committees */}
+      <AdminCard
+        title="School Committees"
+        subtitle="Manage Disciplinary, POCSO, Child Protection, Safety and other committees"
+        icon={ShieldCheck}
+        headerRight={
           <button
             type="button"
             onClick={openCreateCommittee}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-blue-700"
           >
-            <Plus size={15} /> Add Committee
+            <Plus size={14} /> Add Committee
           </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {committees.map((c) => (
-            <div key={c._id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between">
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="font-bold text-slate-900">{c.name}</h4>
-                  <div className="flex gap-1">
-                    <button type="button" onClick={() => openEditCommittee(c)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg">
-                      <Edit3 size={15} />
-                    </button>
-                    <button type="button" onClick={() => setConfirmDelete(c)} className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg">
-                      <Trash2 size={15} />
-                    </button>
+        }
+      >
+        {committees.length === 0 ? (
+          <EmptyState
+            icon={ShieldCheck}
+            title="No committees configured"
+            description="Add committees with member names, responsibilities, and scope."
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {committees.map((c) => (
+              <div key={c._id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <h4 className="font-bold text-slate-900">{c.name}</h4>
+                    <div className="flex gap-1">
+                      <button type="button" onClick={() => openEditCommittee(c)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg">
+                        <Edit3 size={15} />
+                      </button>
+                      <button type="button" onClick={() => setConfirmDelete(c)} className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg">
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </div>
+                  <p className="text-xs text-slate-600 mt-1">{c.purpose}</p>
+                  <p className="text-xs text-blue-700 font-medium mt-2">
+                    Members: {(c.teachers || []).join(', ') || 'Not assigned'}
+                  </p>
                 </div>
-                <p className="text-xs text-slate-600 mt-1">{c.purpose}</p>
-                <p className="text-xs text-blue-700 font-medium mt-2">
-                  Members: {(c.teachers || []).join(', ') || 'Not assigned'}
-                </p>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
+            ))}
+          </div>
+        )}
+      </AdminCard>
 
       {committeeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
@@ -366,72 +494,51 @@ const AboutManagement = () => {
               </button>
             </div>
             <form onSubmit={handleSaveCommittee} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Committee Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={committeeForm.name}
-                  onChange={(e) => setCommitteeForm({ ...committeeForm, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Purpose *</label>
-                <textarea
-                  rows={2}
-                  required
-                  value={committeeForm.purpose}
-                  onChange={(e) => setCommitteeForm({ ...committeeForm, purpose: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Members / Teachers In-charge (comma separated)</label>
-                <input
-                  type="text"
-                  value={committeeForm.teachers}
-                  onChange={(e) => setCommitteeForm({ ...committeeForm, teachers: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Responsibilities (one per line)</label>
-                <textarea
-                  rows={3}
-                  value={committeeForm.responsibilities}
-                  onChange={(e) => setCommitteeForm({ ...committeeForm, responsibilities: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Key Features (one per line)</label>
-                <textarea
-                  rows={3}
-                  value={committeeForm.features}
-                  onChange={(e) => setCommitteeForm({ ...committeeForm, features: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
+              <FormField
+                label="Committee Name"
+                required
+                value={committeeForm.name}
+                onChange={(e) => setCommitteeForm({ ...committeeForm, name: e.target.value })}
+              />
+              <FormField
+                as="textarea"
+                label="Purpose"
+                required
+                rows={2}
+                value={committeeForm.purpose}
+                onChange={(e) => setCommitteeForm({ ...committeeForm, purpose: e.target.value })}
+              />
+              <FormField
+                label="Members / Teachers In-charge (comma separated)"
+                value={committeeForm.teachers}
+                onChange={(e) => setCommitteeForm({ ...committeeForm, teachers: e.target.value })}
+              />
+              <FormField
+                as="textarea"
+                label="Responsibilities (one per line)"
+                rows={3}
+                value={committeeForm.responsibilities}
+                onChange={(e) => setCommitteeForm({ ...committeeForm, responsibilities: e.target.value })}
+              />
+              <FormField
+                as="textarea"
+                label="Key Features (one per line)"
+                rows={3}
+                value={committeeForm.features}
+                onChange={(e) => setCommitteeForm({ ...committeeForm, features: e.target.value })}
+              />
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Scope</label>
-                  <input
-                    type="text"
-                    value={committeeForm.scope}
-                    onChange={(e) => setCommitteeForm({ ...committeeForm, scope: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Display Order</label>
-                  <input
-                    type="number"
-                    value={committeeForm.displayOrder}
-                    onChange={(e) => setCommitteeForm({ ...committeeForm, displayOrder: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
+                <FormField
+                  label="Scope"
+                  value={committeeForm.scope}
+                  onChange={(e) => setCommitteeForm({ ...committeeForm, scope: e.target.value })}
+                />
+                <FormField
+                  label="Display Order"
+                  type="number"
+                  value={committeeForm.displayOrder}
+                  onChange={(e) => setCommitteeForm({ ...committeeForm, displayOrder: e.target.value })}
+                />
               </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
                 <button type="button" onClick={() => setCommitteeModal(false)} className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold">

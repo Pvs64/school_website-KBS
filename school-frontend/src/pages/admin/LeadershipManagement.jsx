@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Plus, Edit3, Trash2, X, Eye, EyeOff } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Plus, Edit3, Trash2, X, Eye, EyeOff, Award } from 'lucide-react';
 import { leadershipApi, resolveMediaUrl } from '../../services/api';
 import ImageUploader from '../../components/admin/ImageUploader';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import ToastBanner from '../../components/admin/ToastBanner';
+import PageHeader from '../../components/admin/PageHeader';
+import AdminCard from '../../components/admin/AdminCard';
+import SearchBar from '../../components/admin/SearchBar';
+import FormField from '../../components/admin/FormField';
+import EmptyState from '../../components/admin/EmptyState';
 
 const emptyForm = {
   name: '',
@@ -21,6 +26,7 @@ const emptyForm = {
 const LeadershipManagement = () => {
   const [profiles, setProfiles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -30,7 +36,7 @@ const LeadershipManagement = () => {
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [notice, setNotice] = useState(null);
 
-  const fetchProfiles = async () => {
+  const fetchProfiles = useCallback(async () => {
     try {
       setLoading(true);
       const res = await leadershipApi.getAll({ includeAll: 'true' });
@@ -40,11 +46,21 @@ const LeadershipManagement = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchProfiles();
-  }, []);
+  }, [fetchProfiles]);
+
+  const filtered = profiles.filter((p) => {
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      p.name?.toLowerCase().includes(q) ||
+      p.designation?.toLowerCase().includes(q) ||
+      p.roleLabel?.toLowerCase().includes(q)
+    );
+  });
 
   const openCreate = () => {
     setEditing(null);
@@ -121,86 +137,115 @@ const LeadershipManagement = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-slate-900">Guiding Minds (Leadership)</h2>
-          <p className="text-sm text-slate-500">Manage Chairman, Manager, Principal, Vice Principal & Director profiles shown on About page</p>
-        </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold"
-        >
-          <Plus size={16} />
-          Add Profile
-        </button>
-      </div>
+      <PageHeader
+        title="Guiding Minds (Leadership)"
+        subtitle="Manage Chairman, Manager, Principal, Vice Principal & Director profiles shown on the About page"
+        badge={`${profiles.length} profiles`}
+        actions={
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm"
+          >
+            <Plus size={16} />
+            Add Profile
+          </button>
+        }
+      />
 
       <ToastBanner notice={notice} onDismiss={() => setNotice(null)} />
 
+      <SearchBar
+        value={search}
+        onChange={setSearch}
+        placeholder="Search leadership profiles by name, role, or designation..."
+      />
+
       {loading ? (
-        <div className="bg-white rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200">
-          Loading leadership profiles...
-        </div>
+        <AdminCard>
+          <div className="py-8 text-center text-sm text-slate-500">Loading leadership profiles...</div>
+        </AdminCard>
+      ) : filtered.length === 0 ? (
+        <AdminCard>
+          <EmptyState
+            icon={Award}
+            title="No leadership profiles found"
+            description="Add profiles for your school's Chairman, Manager, Principal, or Directors."
+            action={
+              <button
+                type="button"
+                onClick={openCreate}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-700 text-white text-xs font-semibold"
+              >
+                <Plus size={14} /> Add Profile
+              </button>
+            }
+          />
+        </AdminCard>
       ) : (
         <div className="space-y-4">
-          {profiles.map((p) => (
-            <div
-              key={p._id}
-              className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row gap-5 items-start"
-            >
-              {p.photo?.url ? (
-                <img
-                  src={resolveMediaUrl(p.photo.url)}
-                  alt={p.name}
-                  className="w-20 h-20 rounded-2xl object-cover border border-slate-200 flex-shrink-0"
-                />
-              ) : (
-                <div className="w-20 h-20 rounded-2xl bg-blue-100 text-blue-700 font-bold text-xl flex items-center justify-center flex-shrink-0">
-                  {p.name?.[0]}
-                </div>
-              )}
+          {filtered.map((p) => (
+            <AdminCard key={p._id} className="hover:border-blue-200 transition">
+              <div className="flex flex-col md:flex-row gap-5 items-start">
+                {p.photo?.url ? (
+                  <img
+                    src={resolveMediaUrl(p.photo.url)}
+                    alt={p.name}
+                    className="w-20 h-20 rounded-2xl object-cover border border-slate-200 flex-shrink-0"
+                  />
+                ) : (
+                  <div className="w-20 h-20 rounded-2xl bg-blue-100 text-blue-700 font-bold text-xl flex items-center justify-center flex-shrink-0">
+                    {p.name?.[0]}
+                  </div>
+                )}
 
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-600">{p.roleLabel}</span>
-                  <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">Order: {p.displayOrder}</span>
-                  <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 capitalize">Align: {p.align}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+                      {p.roleLabel || p.designation}
+                    </span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
+                      Order: {p.displayOrder}
+                    </span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 capitalize font-medium">
+                      Align: {p.align}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900">{p.name}</h3>
+                  <p className="text-xs font-semibold text-slate-500 mb-2">
+                    {[p.designation, p.qualifications, p.experience].filter(Boolean).join(' • ')}
+                  </p>
+                  <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed">{p.message}</p>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">{p.name}</h3>
-                <p className="text-xs font-semibold text-slate-500 mb-2">
-                  {p.designation} {p.qualifications ? `• ${p.qualifications}` : ''} {p.experience ? `• ${p.experience}` : ''}
-                </p>
-                <p className="text-sm text-slate-600 line-clamp-3">{p.message}</p>
-              </div>
 
-              <div className="flex items-center gap-2 self-end md:self-center">
-                <button
-                  type="button"
-                  onClick={() => toggleVisibility(p)}
-                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold ${
-                    p.isVisible ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
-                  }`}
-                >
-                  {p.isVisible ? <Eye size={13} /> : <EyeOff size={13} />}
-                  {p.isVisible ? 'Visible' : 'Hidden'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(p)}
-                  className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
-                >
-                  <Edit3 size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(p)}
-                  className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 size={16} />
-                </button>
+                <div className="flex items-center gap-2 self-end md:self-center">
+                  <button
+                    type="button"
+                    onClick={() => toggleVisibility(p)}
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                      p.isVisible ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    {p.isVisible ? <Eye size={13} /> : <EyeOff size={13} />}
+                    {p.isVisible ? 'Visible' : 'Hidden'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(p)}
+                    className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
+                  >
+                    <Edit3 size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(p)}
+                    className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
               </div>
-            </div>
+            </AdminCard>
           ))}
         </div>
       )}
@@ -232,115 +277,83 @@ const LeadershipManagement = () => {
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Designation *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Principal, Manager, Chairman"
-                    value={form.designation}
-                    onChange={(e) => setForm({ ...form, designation: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
+                <FormField
+                  label="Full Name"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+                <FormField
+                  label="Designation"
+                  required
+                  placeholder="e.g. Principal, Manager, Chairman"
+                  value={form.designation}
+                  onChange={(e) => setForm({ ...form, designation: e.target.value })}
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Section Heading Label</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Principal's Message"
-                    value={form.roleLabel}
-                    onChange={(e) => setForm({ ...form, roleLabel: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Qualifications</label>
-                  <input
-                    type="text"
-                    value={form.qualifications}
-                    onChange={(e) => setForm({ ...form, qualifications: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
+                <FormField
+                  label="Section Heading Label"
+                  placeholder="e.g. Principal's Message"
+                  value={form.roleLabel}
+                  onChange={(e) => setForm({ ...form, roleLabel: e.target.value })}
+                />
+                <FormField
+                  label="Qualifications"
+                  value={form.qualifications}
+                  onChange={(e) => setForm({ ...form, qualifications: e.target.value })}
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Experience</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 15+ Years Leadership"
-                    value={form.experience}
-                    onChange={(e) => setForm({ ...form, experience: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Alignment</label>
+                <FormField
+                  label="Experience"
+                  placeholder="e.g. 15+ Years Leadership"
+                  className="sm:col-span-2"
+                  value={form.experience}
+                  onChange={(e) => setForm({ ...form, experience: e.target.value })}
+                />
+                <FormField label="Alignment">
                   <select
                     value={form.align}
                     onChange={(e) => setForm({ ...form, align: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm"
                   >
                     <option value="left">Left</option>
                     <option value="right">Right</option>
                   </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Order</label>
-                  <input
-                    type="number"
-                    value={form.displayOrder}
-                    onChange={(e) => setForm({ ...form, displayOrder: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Footer Note (optional)</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Guiding KBS Public School"
-                  value={form.sinceLabel}
-                  onChange={(e) => setForm({ ...form, sinceLabel: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                </FormField>
+                <FormField
+                  label="Order"
+                  type="number"
+                  value={form.displayOrder}
+                  onChange={(e) => setForm({ ...form, displayOrder: e.target.value })}
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Message *</label>
-                <textarea
-                  rows={4}
-                  required
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-                />
-              </div>
+              <FormField
+                label="Footer Note (optional)"
+                placeholder="e.g. Guiding School Since 2007"
+                value={form.sinceLabel}
+                onChange={(e) => setForm({ ...form, sinceLabel: e.target.value })}
+              />
 
-              <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={form.isVisible}
-                  onChange={(e) => setForm({ ...form, isVisible: e.target.checked })}
-                  className="rounded"
-                />
-                Visible on public About page
-              </label>
+              <FormField
+                as="textarea"
+                label="Message"
+                required
+                rows={4}
+                value={form.message}
+                onChange={(e) => setForm({ ...form, message: e.target.value })}
+              />
+
+              <FormField
+                as="checkbox"
+                label="Visible on public About page"
+                checked={form.isVisible}
+                onChange={(e) => setForm({ ...form, isVisible: e.target.checked })}
+              />
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
