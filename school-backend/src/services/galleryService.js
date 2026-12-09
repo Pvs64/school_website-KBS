@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const GalleryAlbum = require('../models/GalleryAlbum');
+const Event = require('../models/Event');
+const { withTransaction } = require('../utils/dbTransaction');
 const { ApiError } = require('../middleware/errorMiddleware');
 const { uploadToStorage } = require('../middleware/uploadMiddleware');
 const { sanitizeString, sanitizeUrl, parseStringArray, escapeRegex } = require('../utils/sanitize');
@@ -216,8 +218,19 @@ const deleteAlbumPhoto = async (albumId, photoId) => {
 };
 
 const deleteAlbum = async (id) => {
-  const album = await GalleryAlbum.findById(id);
-  if (!album) throw new ApiError(404, 'Gallery album not found');
+  const album = await withTransaction(async (session) => {
+    const opts = session ? { session } : {};
+    const doc = await GalleryAlbum.findById(id, null, opts);
+    if (!doc) throw new ApiError(404, 'Gallery album not found');
+
+    await Event.updateMany(
+      { galleryAlbumId: doc._id },
+      { $set: { galleryAlbumId: null } },
+      opts
+    );
+    await doc.deleteOne(opts);
+    return doc;
+  });
 
   const publicIds = new Set();
   if (album.coverImage?.publicId) publicIds.add(album.coverImage.publicId);
@@ -225,7 +238,6 @@ const deleteAlbum = async (id) => {
     if (p.publicId) publicIds.add(p.publicId);
   });
 
-  await album.deleteOne();
   await Promise.all([...publicIds].map((pid) => deleteFromStorage(pid)));
   return album;
 };

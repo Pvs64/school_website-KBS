@@ -8,6 +8,7 @@ const {
 } = require('../controllers/contactController');
 const { requireAuth, requireAdmin } = require('../middleware/authMiddleware');
 const { contactLimiter } = require('../middleware/rateLimiters');
+const { idempotency } = require('../middleware/idempotencyMiddleware');
 const {
   requireFields,
   validateEmailField,
@@ -21,6 +22,7 @@ const router = express.Router();
 router.post(
   '/',
   contactLimiter,
+  idempotency(),
   requireFields(['name', 'email', 'subject', 'message']),
   validateEmailField('email', { required: true }),
   createContactMessage

@@ -11,6 +11,7 @@ const {
 } = require('../controllers/galleryController');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/authMiddleware');
 const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
+const { idempotency } = require('../middleware/idempotencyMiddleware');
 const { uploadImage } = require('../middleware/uploadMiddleware');
 const { validateObjectIdParam, validatePaginationQuery } = require('../middleware/validateMiddleware');
 
@@ -18,7 +19,7 @@ const router = express.Router();
 
 router.get('/', optionalAuth, cacheResponse('gallery', 120), validatePaginationQuery(), getGalleryAlbums);
 router.get('/:idOrSlug', optionalAuth, cacheResponse('gallery', 120), getGalleryAlbum);
-router.post('/', requireAuth, requireAdmin, invalidateCache('gallery', 'events'), uploadImage.single('coverImage'), createGalleryAlbum);
+router.post('/', requireAuth, requireAdmin, idempotency(), invalidateCache('gallery', 'events'), uploadImage.single('coverImage'), createGalleryAlbum);
 router.put('/:id', requireAuth, requireAdmin, invalidateCache('gallery', 'events'), validateObjectIdParam('id'), uploadImage.single('coverImage'), updateGalleryAlbum);
 router.delete('/:id', requireAuth, requireAdmin, invalidateCache('gallery', 'events'), validateObjectIdParam('id'), deleteGalleryAlbum);
 

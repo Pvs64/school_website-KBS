@@ -52,6 +52,49 @@ const createMulterUploader = ({ allowPdf = false, maxSizeMb = 5 } = {}) => {
   });
 };
 
+const verifyFileMagicBytes = (buffer, mimetype) => {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return false;
+  if (mimetype === 'image/jpeg') {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (mimetype === 'image/png') {
+    return (
+      buffer.length >= 8 &&
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47
+    );
+  }
+  if (mimetype === 'image/webp') {
+    return (
+      buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+    );
+  }
+  if (mimetype === 'application/pdf') {
+    return buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-';
+  }
+  return false;
+};
+
+const withRetry = async (operation, { attempts = 3, baseDelayMs = 200 } = {}) => {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await operation();
+    } catch (err) {
+      lastError = err;
+      if (attempt < attempts) {
+        const delay = baseDelayMs * 2 ** (attempt - 1);
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
+  }
+  throw lastError;
+};
+
 const uploadBufferToCloudinary = (buffer, { folder = 'kbs-school', resourceType = 'image' }) =>
   new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -79,16 +122,25 @@ const uploadToStorage = async (file, folder = 'general') => {
     throw new ApiError(400, 'No file data received');
   }
 
+  if (!verifyFileMagicBytes(file.buffer, file.mimetype)) {
+    throw new ApiError(400, 'File binary signature does not match declared file type');
+  }
+
   const isPdf = file.mimetype === 'application/pdf';
 
   if (isCloudinaryConfigured()) {
     try {
-      return await uploadBufferToCloudinary(file.buffer, {
-        folder: `kbs-school/${folder}`,
-        resourceType: isPdf ? 'raw' : 'image',
-      });
+      return await withRetry(() =>
+        uploadBufferToCloudinary(file.buffer, {
+          folder: `kbs-school/${folder}`,
+          resourceType: isPdf ? 'raw' : 'image',
+        })
+      );
     } catch (err) {
-      console.error('Cloudinary upload failed, falling back to local disk:', err.message);
+      if (process.env.CLOUDINARY_STRICT === 'true') {
+        throw new ApiError(503, `Media storage temporarily unavailable: ${err.message}`);
+      }
+      console.error('Cloudinary upload failed after retries, falling back to local disk:', err.message);
     }
   }
 
@@ -118,7 +170,7 @@ const deleteFromStorage = async (publicId) => {
   }
 
   if (isCloudinaryConfigured()) {
-    await cloudinary.uploader.destroy(publicId).catch((err) => {
+    await withRetry(() => cloudinary.uploader.destroy(publicId), { attempts: 2 }).catch((err) => {
       console.error('Cloudinary destroy error:', err.message);
     });
   }
@@ -129,4 +181,6 @@ module.exports = {
   uploadDocument: createMulterUploader({ allowPdf: true, maxSizeMb: 10 }),
   uploadToStorage,
   deleteFromStorage,
+  verifyFileMagicBytes,
+  withRetry,
 };

@@ -4,12 +4,22 @@ const { ApiError } = require('./errorMiddleware');
 
 const COOKIE_NAME = process.env.COOKIE_NAME || 'kbs_admin_token';
 
+const JWT_ISSUER = 'kbs-school-cms';
+const JWT_AUDIENCE = 'kbs-admin';
+
 const getJwtSecret = () => {
   if (!process.env.JWT_SECRET) {
     throw new Error('JWT_SECRET environment variable is required');
   }
   return process.env.JWT_SECRET;
 };
+
+const verifyJwtToken = (token) =>
+  jwt.verify(token, getJwtSecret(), {
+    algorithms: ['HS256'],
+    issuer: JWT_ISSUER,
+    audience: JWT_AUDIENCE,
+  });
 
 const extractToken = (req) => {
   if (req.cookies && req.cookies[COOKIE_NAME]) {
@@ -29,7 +39,7 @@ const requireAuth = async (req, res, next) => {
       return next(new ApiError(401, 'Authentication required'));
     }
 
-    const decoded = jwt.verify(token, getJwtSecret());
+    const decoded = verifyJwtToken(token);
     const user = await User.findById(decoded.sub);
 
     if (!user || !user.isActive) {
@@ -52,7 +62,7 @@ const optionalAuth = async (req, res, next) => {
     const token = extractToken(req);
     if (!token) return next();
 
-    const decoded = jwt.verify(token, getJwtSecret());
+    const decoded = verifyJwtToken(token);
     const user = await User.findById(decoded.sub);
     if (user && user.isActive && decoded.tokenVersion === user.tokenVersion) {
       req.user = user;
@@ -63,15 +73,17 @@ const optionalAuth = async (req, res, next) => {
   return next();
 };
 
-const requireAdmin = (req, res, next) => {
+const requireRole = (...allowedRoles) => (req, res, next) => {
   if (!req.user) {
     return next(new ApiError(401, 'Authentication required'));
   }
-  if (req.user.role !== 'admin') {
+  if (!allowedRoles.includes(req.user.role)) {
     return next(new ApiError(403, 'Administrator privileges required'));
   }
   return next();
 };
+
+const requireAdmin = requireRole('admin');
 
 const signAuthToken = (user) => {
   return jwt.sign(
@@ -81,7 +93,12 @@ const signAuthToken = (user) => {
       tokenVersion: user.tokenVersion,
     },
     getJwtSecret(),
-    { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
+    {
+      expiresIn: process.env.JWT_EXPIRES_IN || '1d',
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+      algorithm: 'HS256',
+    }
   );
 };
 
@@ -101,6 +118,7 @@ module.exports = {
   COOKIE_NAME,
   requireAuth,
   optionalAuth,
+  requireRole,
   requireAdmin,
   signAuthToken,
   getCookieOptions,

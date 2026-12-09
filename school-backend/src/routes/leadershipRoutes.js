@@ -7,6 +7,7 @@ const {
 } = require('../controllers/leadershipController');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/authMiddleware');
 const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
+const { idempotency } = require('../middleware/idempotencyMiddleware');
 const { uploadImage } = require('../middleware/uploadMiddleware');
 const { validateObjectIdParam, validateEnumField, validatePaginationQuery } = require('../middleware/validateMiddleware');
 
@@ -17,6 +18,7 @@ router.post(
   '/',
   requireAuth,
   requireAdmin,
+  idempotency(),
   invalidateCache('leadership'),
   uploadImage.single('photo'),
   validateEnumField('align', ['left', 'right']),

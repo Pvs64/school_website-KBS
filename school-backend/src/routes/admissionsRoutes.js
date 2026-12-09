@@ -8,6 +8,7 @@ const {
 } = require('../controllers/admissionController');
 const { requireAuth, requireAdmin } = require('../middleware/authMiddleware');
 const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
+const { idempotency } = require('../middleware/idempotencyMiddleware');
 const { admissionLimiter } = require('../middleware/rateLimiters');
 const {
   requireFields,
@@ -25,6 +26,7 @@ router.put('/', requireAuth, requireAdmin, invalidateCache('admissions'), update
 router.post(
   '/enquiries',
   admissionLimiter,
+  idempotency(),
   requireFields(['studentName', 'gradeApplying', 'parentName', 'phone']),
   validateEmailField('email'),
   submitAdmissionEnquiry

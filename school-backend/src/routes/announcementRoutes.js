@@ -8,6 +8,7 @@ const {
 } = require('../controllers/announcementController');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/authMiddleware');
 const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
+const { idempotency } = require('../middleware/idempotencyMiddleware');
 const { uploadDocument } = require('../middleware/uploadMiddleware');
 const {
   validateObjectIdParam,
@@ -23,6 +24,7 @@ router.post(
   '/',
   requireAuth,
   requireAdmin,
+  idempotency(),
   invalidateCache('announcements'),
   uploadDocument.single('attachment'),
   validateEnumField('type', ['news', 'academic', 'event', 'holiday', 'general']),

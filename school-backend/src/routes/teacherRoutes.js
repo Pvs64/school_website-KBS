@@ -8,6 +8,7 @@ const {
 } = require('../controllers/teacherController');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/authMiddleware');
 const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
+const { idempotency } = require('../middleware/idempotencyMiddleware');
 const { uploadImage } = require('../middleware/uploadMiddleware');
 const {
   validateObjectIdParam,
@@ -24,6 +25,7 @@ router.post(
   '/',
   requireAuth,
   requireAdmin,
+  idempotency(),
   invalidateCache('teachers'),
   uploadImage.single('photo'),
   validateEnumField('section', ['Pre-Primary', 'Primary', 'Middle', 'High', 'Administration']),

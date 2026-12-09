@@ -8,6 +8,7 @@ const {
 } = require('../controllers/eventController');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/authMiddleware');
 const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
+const { idempotency } = require('../middleware/idempotencyMiddleware');
 const { uploadImage } = require('../middleware/uploadMiddleware');
 const {
   validateObjectIdParam,
@@ -23,6 +24,7 @@ router.post(
   '/',
   requireAuth,
   requireAdmin,
+  idempotency(),
   invalidateCache('events'),
   uploadImage.single('coverImage'),
   validateEnumField('status', ['upcoming', 'completed', 'cancelled']),
