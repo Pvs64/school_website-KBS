@@ -7,6 +7,9 @@ const {
 } = require('../middleware/authMiddleware');
 const { logActivity } = require('../utils/activityLogger');
 
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCK_DURATION_MS = 15 * 60 * 1000;
+
 const sanitizeUser = (user) => ({
   id: user._id,
   name: user.name,
@@ -16,6 +19,12 @@ const sanitizeUser = (user) => ({
   lastLoginAt: user.lastLoginAt,
 });
 
+const getClearCookieOptions = () => {
+  const opts = getCookieOptions();
+  delete opts.maxAge;
+  return opts;
+};
+
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
@@ -24,10 +33,28 @@ const login = asyncHandler(async (req, res) => {
   }
 
   const user = await User.findOne({ email: String(email).trim().toLowerCase() }).select(
-    '+passwordHash'
+    '+passwordHash +failedLoginAttempts +lockUntil'
   );
 
-  if (!user || !(await user.comparePassword(String(password)))) {
+  if (!user) {
+    throw new ApiError(401, 'Invalid email or password');
+  }
+
+  if (user.lockUntil && user.lockUntil > new Date()) {
+    throw new ApiError(
+      429,
+      'Account temporarily locked due to repeated failed login attempts. Try again in 15 minutes.'
+    );
+  }
+
+  const isValidPassword = await user.comparePassword(String(password));
+  if (!isValidPassword) {
+    const attempts = (user.failedLoginAttempts || 0) + 1;
+    user.failedLoginAttempts = attempts;
+    if (attempts >= MAX_FAILED_ATTEMPTS) {
+      user.lockUntil = new Date(Date.now() + LOCK_DURATION_MS);
+    }
+    await user.save();
     throw new ApiError(401, 'Invalid email or password');
   }
 
@@ -35,6 +62,8 @@ const login = asyncHandler(async (req, res) => {
     throw new ApiError(403, 'This account has been deactivated');
   }
 
+  user.failedLoginAttempts = 0;
+  user.lockUntil = null;
   user.lastLoginAt = new Date();
   await user.save();
 
@@ -58,7 +87,7 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
-  res.clearCookie(COOKIE_NAME, { ...getCookieOptions(), maxAge: 0 });
+  res.clearCookie(COOKIE_NAME, getClearCookieOptions());
   if (req.user) {
     await logActivity({
       req,
@@ -74,7 +103,7 @@ const logout = asyncHandler(async (req, res) => {
 const logoutAll = asyncHandler(async (req, res) => {
   req.user.tokenVersion += 1;
   await req.user.save();
-  res.clearCookie(COOKIE_NAME, { ...getCookieOptions(), maxAge: 0 });
+  res.clearCookie(COOKIE_NAME, getClearCookieOptions());
 
   await logActivity({
     req,
@@ -104,8 +133,12 @@ const changePassword = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Current password and new password are required');
   }
 
-  if (String(newPassword).length < 8) {
-    throw new ApiError(400, 'New password must be at least 8 characters long');
+  const nextPass = String(newPassword);
+  if (nextPass.length < 8 || !/[a-zA-Z]/.test(nextPass) || !/[0-9!@#$%^&*]/.test(nextPass)) {
+    throw new ApiError(
+      400,
+      'New password must be at least 8 characters and include letters and a number or symbol'
+    );
   }
 
   const user = await User.findById(req.user._id).select('+passwordHash');
@@ -114,8 +147,10 @@ const changePassword = asyncHandler(async (req, res) => {
     throw new ApiError(401, 'Current password is incorrect');
   }
 
-  user.passwordHash = await User.hashPassword(String(newPassword));
+  user.passwordHash = await User.hashPassword(nextPass);
   user.tokenVersion += 1;
+  user.failedLoginAttempts = 0;
+  user.lockUntil = null;
   await user.save();
 
   const newToken = signAuthToken(user);

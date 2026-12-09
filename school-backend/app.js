@@ -3,11 +3,13 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
+const mongoose = require('mongoose');
 require('dotenv').config();
 
 const connectDB = require('./src/config/db');
 const { apiLimiter } = require('./src/middleware/rateLimiters');
-const { notFound, errorHandler } = require('./src/middleware/errorMiddleware');
+const { sanitizeRequest, verifyCsrfOrigin } = require('./src/middleware/securityMiddleware');
+const { notFound, errorHandler, ApiError } = require('./src/middleware/errorMiddleware');
 
 const authRoutes = require('./src/routes/authRoutes');
 const uploadRoutes = require('./src/routes/uploadRoutes');
@@ -48,7 +50,7 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(new Error('Origin not allowed by CORS'));
+      return callback(new ApiError(403, 'Origin not allowed by CORS'));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -60,7 +62,11 @@ app.use(cookieParser());
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
-//Static assets (default bundles assets + local upload fallback)
+// Request sanitization (NoSQL operator stripping & prototype pollution guard) and CSRF origin check
+app.use(sanitizeRequest);
+app.use('/api', verifyCsrfOrigin);
+
+// Static assets (default bundled assets + local upload fallback)
 app.use('/defaults', express.static(path.resolve(__dirname, 'public/defaults')));
 app.use('/uploads', express.static(path.resolve(__dirname, 'uploads')));
 
@@ -74,9 +80,11 @@ app.get('/', (req, res) => {
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({
-    success: true,
-    status: 'healthy',
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    success: dbReady,
+    status: dbReady ? 'healthy' : 'degraded',
+    database: dbReady ? 'connected' : 'disconnected',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
   });
@@ -110,9 +118,20 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     await connectDB();
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`School CMS API listening on port ${PORT}`);
     });
+
+    const shutdown = (signal) => {
+      console.log(`${signal} received: closing HTTP server and MongoDB connection`);
+      server.close(async () => {
+        await mongoose.connection.close().catch(() => {});
+        process.exit(0);
+      });
+    };
+
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    process.on('SIGINT', () => shutdown('SIGINT'));
   } catch (err) {
     console.error('Failed to start server:', err.message);
     process.exit(1);

@@ -15,6 +15,44 @@ const sanitizeString = (value, maxLength = 5000) => {
     .slice(0, maxLength);
 };
 
+const sanitizeUrl = (value, maxLength = 1000) => {
+  const str = sanitizeString(String(value || ''), maxLength);
+  if (!str) return '';
+  if (str.startsWith('/')) return str;
+  try {
+    const parsed = new URL(str);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return str;
+    }
+  } catch {
+    return '';
+  }
+  return '';
+};
+
+const stripMongoOperators = (input) => {
+  if (Array.isArray(input)) {
+    return input.map(stripMongoOperators);
+  }
+  if (input && typeof input === 'object' && !(input instanceof Date)) {
+    const cleaned = {};
+    for (const [key, val] of Object.entries(input)) {
+      if (
+        key.startsWith('$') ||
+        key.includes('.') ||
+        key === '__proto__' ||
+        key === 'constructor' ||
+        key === 'prototype'
+      ) {
+        continue;
+      }
+      cleaned[key] = stripMongoOperators(val);
+    }
+    return cleaned;
+  }
+  return input;
+};
+
 const parseStringArray = (value) => {
   if (Array.isArray(value)) {
     return value.map((item) => sanitizeString(String(item), 200)).filter(Boolean);
@@ -41,6 +79,8 @@ const escapeCsvCell = (value) => {
 module.exports = {
   slugify,
   sanitizeString,
+  sanitizeUrl,
+  stripMongoOperators,
   parseStringArray,
   escapeRegex,
   escapeCsvCell,
