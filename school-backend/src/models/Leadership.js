@@ -59,6 +59,6 @@ const leadershipSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-leadershipSchema.index({ isVisible: 1, displayOrder: 1 });
+leadershipSchema.index({ isVisible: 1, displayOrder: 1, createdAt: 1 });
 
 module.exports = mongoose.model('Leadership', leadershipSchema);

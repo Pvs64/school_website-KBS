@@ -5,8 +5,12 @@ const { logActivity } = require('../utils/activityLogger');
 
 const getLeadership = asyncHandler(async (req, res) => {
   const isAdmin = req.user?.role === 'admin' && req.query.includeAll === 'true';
-  const profiles = await leadershipService.listLeadership(req.query, isAdmin);
-  return sendPaginated(res, profiles, { total: profiles.length });
+  const result = await leadershipService.listLeadership(req.query, isAdmin);
+  return sendPaginated(res, result.items, {
+    total: result.total,
+    page: result.page,
+    limit: result.limit,
+  });
 });
 
 const createLeadership = asyncHandler(async (req, res) => {

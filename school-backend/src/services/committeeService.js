@@ -1,10 +1,16 @@
 const Committee = require('../models/Committee');
 const { ApiError } = require('../middleware/errorMiddleware');
 const { sanitizeString, parseStringArray } = require('../utils/sanitize');
+const { parsePagination } = require('./mediaAssetService');
 
-const listCommittees = async (isAdminUser = false) => {
-  const filter = isAdminUser ? {} : { isActive: true };
-  return Committee.find(filter).sort({ displayOrder: 1, createdAt: 1 }).lean();
+const listCommittees = async (query = {}, isAdminUser = false) => {
+  const filter = isAdminUser && query.includeAll === 'true' ? {} : { isActive: true };
+  const { page, limit, skip } = parsePagination(query, 0, 100);
+  let dbQuery = Committee.find(filter).select('-__v').sort({ displayOrder: 1, createdAt: 1 });
+  if (limit > 0) dbQuery = dbQuery.skip(skip).limit(limit);
+
+  const [items, total] = await Promise.all([dbQuery.lean(), Committee.countDocuments(filter)]);
+  return { items, total, page, limit };
 };
 
 const createCommittee = async (body = {}) => {

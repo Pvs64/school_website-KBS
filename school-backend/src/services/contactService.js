@@ -56,7 +56,7 @@ const listContactMessages = async (query = {}) => {
   const { page, limit, skip } = parsePagination(query, 25, 100);
 
   const [items, total, unreadCount] = await Promise.all([
-    ContactMessage.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    ContactMessage.find(filter).select('-__v').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     ContactMessage.countDocuments(filter),
     ContactMessage.countDocuments({ isRead: false }),
   ]);

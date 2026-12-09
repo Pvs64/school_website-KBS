@@ -5,8 +5,12 @@ const { logActivity } = require('../utils/activityLogger');
 
 const getCommittees = asyncHandler(async (req, res) => {
   const isAdmin = req.user?.role === 'admin' && req.query.includeAll === 'true';
-  const items = await committeeService.listCommittees(isAdmin);
-  return sendPaginated(res, items, { total: items.length });
+  const result = await committeeService.listCommittees(req.query, isAdmin);
+  return sendPaginated(res, result.items, {
+    total: result.total,
+    page: result.page,
+    limit: result.limit,
+  });
 });
 
 const createCommittee = asyncHandler(async (req, res) => {

@@ -58,7 +58,8 @@ const announcementSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-announcementSchema.index({ status: 1, isActive: 1, publishedAt: -1 });
+announcementSchema.index({ status: 1, isActive: 1, isFeatured: -1, publishedAt: -1, createdAt: -1 });
+announcementSchema.index({ status: 1, isActive: 1, type: 1, publishedAt: -1 });
 announcementSchema.index({ expiresAt: 1 });
 
 module.exports = mongoose.model('Announcement', announcementSchema);

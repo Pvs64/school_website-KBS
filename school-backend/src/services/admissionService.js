@@ -72,7 +72,7 @@ const listAdmissionEnquiries = async (query = {}) => {
   const { page, limit, skip } = parsePagination(query, 25, 100);
 
   const [items, total] = await Promise.all([
-    AdmissionEnquiry.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    AdmissionEnquiry.find(filter).select('-__v').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     AdmissionEnquiry.countDocuments(filter),
   ]);
 

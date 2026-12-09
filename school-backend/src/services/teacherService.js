@@ -52,7 +52,11 @@ const listTeachers = async (query, isAdminUser = false) => {
   else if (sortBy === 'section') sort = { section: 1, displayOrder: 1 };
 
   const { page, limit, skip } = parsePagination(query, 0, 100);
-  let dbQuery = Teacher.find(filter).sort(sort);
+  const projection = showAll
+    ? '-__v'
+    : 'name photo designation qualification subjects section experience email phone bio achievements joiningDate displayOrder isActive';
+
+  let dbQuery = Teacher.find(filter).select(projection).sort(sort);
   if (limit > 0) dbQuery = dbQuery.skip(skip).limit(limit);
 
   const [items, total] = await Promise.all([dbQuery.lean(), Teacher.countDocuments(filter)]);
@@ -60,7 +64,7 @@ const listTeachers = async (query, isAdminUser = false) => {
 };
 
 const getTeacher = async (id, isAdminUser = false) => {
-  const teacher = await Teacher.findById(id).lean();
+  const teacher = await Teacher.findById(id).select('-__v').lean();
   if (!teacher || (!isAdminUser && (!teacher.isActive || teacher.isArchived))) {
     throw new ApiError(404, 'Teacher not found');
   }

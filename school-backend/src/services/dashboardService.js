@@ -38,7 +38,7 @@ const getDashboardOverview = async () => {
       status: { $in: ['Under Review', 'Interview Scheduled', 'Pending Documents'] },
     }),
     AdmissionEnquiry.countDocuments(),
-    ActivityLog.find().sort({ createdAt: -1 }).limit(15).lean(),
+    ActivityLog.find().select('action resource resourceId adminEmail adminName summary createdAt').sort({ createdAt: -1 }).limit(15).lean(),
   ]);
 
   return {
@@ -64,7 +64,7 @@ const listActivityLogs = async (query = {}) => {
   const { page, limit, skip } = parsePagination(query, 30, 100);
 
   const [items, total] = await Promise.all([
-    ActivityLog.find().sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    ActivityLog.find().select('action resource resourceId adminEmail adminName summary createdAt').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     ActivityLog.countDocuments(),
   ]);
 

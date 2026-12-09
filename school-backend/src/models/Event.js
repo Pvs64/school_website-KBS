@@ -82,7 +82,9 @@ const eventSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-eventSchema.index({ isPublished: 1, eventDate: 1 });
-eventSchema.index({ status: 1, category: 1 });
+eventSchema.index({ isPublished: 1, eventDate: -1 });
+eventSchema.index({ isPublished: 1, status: 1, eventDate: -1 });
+eventSchema.index({ isPublished: 1, category: 1, eventDate: -1 });
+eventSchema.index({ galleryAlbumId: 1 });
 
 module.exports = mongoose.model('Event', eventSchema);

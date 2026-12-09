@@ -88,8 +88,10 @@ const teacherSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-teacherSchema.index({ isActive: 1, isArchived: 1, displayOrder: 1 });
-teacherSchema.index({ section: 1 });
+teacherSchema.index({ isActive: 1, isArchived: 1, displayOrder: 1, name: 1 });
+teacherSchema.index({ isActive: 1, isArchived: 1, section: 1, displayOrder: 1 });
+teacherSchema.index({ isActive: 1, isArchived: 1, experience: -1, displayOrder: 1 });
+teacherSchema.index({ isArchived: 1 });
 teacherSchema.index({ name: 'text', designation: 'text', subjects: 'text' });
 
 module.exports = mongoose.model('Teacher', teacherSchema);

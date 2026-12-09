@@ -24,6 +24,7 @@ const listEvents = async (query, isAdminUser = false) => {
 
   const { page, limit, skip } = parsePagination(query, 0, 100);
   let dbQuery = Event.find(filter)
+    .select('-__v')
     .populate('galleryAlbumId', 'title slug coverImage eventDate isPublished')
     .sort({ eventDate: -1 });
 
@@ -39,6 +40,7 @@ const getEvent = async (idOrSlug, isAdminUser = false) => {
     : { slug: idOrSlug };
 
   const event = await Event.findOne(query)
+    .select('-__v')
     .populate('galleryAlbumId', 'title slug coverImage eventDate photos isPublished')
     .lean();
 

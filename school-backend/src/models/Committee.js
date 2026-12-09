@@ -49,6 +49,6 @@ const committeeSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-committeeSchema.index({ isActive: 1, displayOrder: 1 });
+committeeSchema.index({ isActive: 1, displayOrder: 1, createdAt: 1 });
 
 module.exports = mongoose.model('Committee', committeeSchema);

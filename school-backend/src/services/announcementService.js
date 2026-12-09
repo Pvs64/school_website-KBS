@@ -34,7 +34,9 @@ const listAnnouncements = async (query, isAdminUser = false) => {
   }
 
   const { page, limit, skip } = parsePagination(query, 0, 100);
-  let dbQuery = Announcement.find(filter).sort({ isFeatured: -1, publishedAt: -1, createdAt: -1 });
+  let dbQuery = Announcement.find(filter)
+    .select('-__v')
+    .sort({ isFeatured: -1, publishedAt: -1, createdAt: -1 });
   if (limit > 0) dbQuery = dbQuery.skip(skip).limit(limit);
 
   const [items, total] = await Promise.all([dbQuery.lean(), Announcement.countDocuments(filter)]);
@@ -42,7 +44,7 @@ const listAnnouncements = async (query, isAdminUser = false) => {
 };
 
 const getAnnouncement = async (id, isAdminUser = false) => {
-  const item = await Announcement.findById(id).lean();
+  const item = await Announcement.findById(id).select('-__v').lean();
   if (!item) throw new ApiError(404, 'Announcement not found');
 
   if (!isAdminUser) {

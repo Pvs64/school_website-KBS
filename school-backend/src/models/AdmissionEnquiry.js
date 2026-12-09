@@ -93,6 +93,7 @@ const admissionEnquirySchema = new mongoose.Schema(
 );
 
 admissionEnquirySchema.index({ status: 1, createdAt: -1 });
-admissionEnquirySchema.index({ gradeApplying: 1 });
+admissionEnquirySchema.index({ gradeApplying: 1, createdAt: -1 });
+admissionEnquirySchema.index({ status: 1, gradeApplying: 1, createdAt: -1 });
 
 module.exports = mongoose.model('AdmissionEnquiry', admissionEnquirySchema);

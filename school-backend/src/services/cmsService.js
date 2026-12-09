@@ -128,7 +128,7 @@ const sanitizeCmsPayload = (resourceName, rawBody = {}) => {
 const getSingletonContent = async (resourceName) => {
   const Model = MODELS[resourceName];
   if (!Model) throw new ApiError(500, `Unknown CMS resource: ${resourceName}`);
-  const doc = await Model.findOne({ key: 'main' }).lean();
+  const doc = await Model.findOne({ key: 'main' }).select('-__v').lean();
   if (!doc) {
     throw new ApiError(404, `${resourceName} has not been initialized in database`);
   }

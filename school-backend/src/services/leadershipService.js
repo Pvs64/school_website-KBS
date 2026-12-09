@@ -2,6 +2,7 @@ const Leadership = require('../models/Leadership');
 const { ApiError } = require('../middleware/errorMiddleware');
 const { sanitizeString, sanitizeUrl } = require('../utils/sanitize');
 const {
+  parsePagination,
   runWithUploadedMedia,
   updateWithMediaReplacement,
   deleteFromStorage,
@@ -24,9 +25,14 @@ const buildLeadershipPayload = (body) => {
   return payload;
 };
 
-const listLeadership = async (query, isAdminUser = false) => {
+const listLeadership = async (query = {}, isAdminUser = false) => {
   const filter = isAdminUser && query.includeAll === 'true' ? {} : { isVisible: true };
-  return Leadership.find(filter).sort({ displayOrder: 1, createdAt: 1 }).lean();
+  const { page, limit, skip } = parsePagination(query, 0, 100);
+  let dbQuery = Leadership.find(filter).select('-__v').sort({ displayOrder: 1, createdAt: 1 });
+  if (limit > 0) dbQuery = dbQuery.skip(skip).limit(limit);
+
+  const [items, total] = await Promise.all([dbQuery.lean(), Leadership.countDocuments(filter)]);
+  return { items, total, page, limit };
 };
 
 const createLeadership = async (body, file) => {

@@ -23,7 +23,13 @@ const listAlbums = async (query, isAdminUser = false) => {
   if (searchOr) filter.$or = searchOr;
 
   const { page, limit, skip } = parsePagination(query, 0, 100);
-  let dbQuery = GalleryAlbum.find(filter).sort({ eventDate: -1, createdAt: -1 });
+  const projection = isAdminUser && includeAll === 'true'
+    ? '-__v'
+    : 'title slug description category eventDate location coverImage tags isPublished createdAt photos._id photos.url photos.order';
+
+  let dbQuery = GalleryAlbum.find(filter)
+    .select(projection)
+    .sort({ eventDate: -1, createdAt: -1 });
   if (limit > 0) dbQuery = dbQuery.skip(skip).limit(limit);
 
   const [items, total] = await Promise.all([dbQuery.lean(), GalleryAlbum.countDocuments(filter)]);
@@ -35,7 +41,7 @@ const getAlbum = async (idOrSlug, isAdminUser = false) => {
     ? { $or: [{ _id: idOrSlug }, { slug: idOrSlug }] }
     : { slug: idOrSlug };
 
-  const album = await GalleryAlbum.findOne(query).lean();
+  const album = await GalleryAlbum.findOne(query).select('-__v').lean();
   if (!album || (!album.isPublished && !isAdminUser)) {
     throw new ApiError(404, 'Gallery album not found');
   }
