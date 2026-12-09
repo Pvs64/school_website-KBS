@@ -7,6 +7,7 @@ const {
   deleteEvent,
 } = require('../controllers/eventController');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/authMiddleware');
+const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
 const { uploadImage } = require('../middleware/uploadMiddleware');
 const {
   validateObjectIdParam,
@@ -16,12 +17,13 @@ const {
 
 const router = express.Router();
 
-router.get('/', optionalAuth, validatePaginationQuery(), getEvents);
-router.get('/:idOrSlug', optionalAuth, getEventById);
+router.get('/', optionalAuth, cacheResponse('events', 120), validatePaginationQuery(), getEvents);
+router.get('/:idOrSlug', optionalAuth, cacheResponse('events', 120), getEventById);
 router.post(
   '/',
   requireAuth,
   requireAdmin,
+  invalidateCache('events'),
   uploadImage.single('coverImage'),
   validateEnumField('status', ['upcoming', 'completed', 'cancelled']),
   createEvent
@@ -30,11 +32,12 @@ router.put(
   '/:id',
   requireAuth,
   requireAdmin,
+  invalidateCache('events'),
   validateObjectIdParam('id'),
   uploadImage.single('coverImage'),
   validateEnumField('status', ['upcoming', 'completed', 'cancelled']),
   updateEvent
 );
-router.delete('/:id', requireAuth, requireAdmin, validateObjectIdParam('id'), deleteEvent);
+router.delete('/:id', requireAuth, requireAdmin, invalidateCache('events'), validateObjectIdParam('id'), deleteEvent);
 
 module.exports = router;

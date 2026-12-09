@@ -7,6 +7,7 @@ const mongoose = require('mongoose');
 require('dotenv').config();
 
 const connectDB = require('./src/config/db');
+const cacheService = require('./src/services/cacheService');
 const { apiLimiter } = require('./src/middleware/rateLimiters');
 const { sanitizeRequest, verifyCsrfOrigin } = require('./src/middleware/securityMiddleware');
 const { notFound, errorHandler, ApiError } = require('./src/middleware/errorMiddleware');
@@ -125,6 +126,7 @@ const startServer = async () => {
     const shutdown = (signal) => {
       console.log(`${signal} received: closing HTTP server and MongoDB connection`);
       server.close(async () => {
+        await cacheService.close().catch(() => {});
         await mongoose.connection.close().catch(() => {});
         process.exit(0);
       });

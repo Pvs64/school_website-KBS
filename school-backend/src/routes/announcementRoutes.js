@@ -7,6 +7,7 @@ const {
   deleteAnnouncement,
 } = require('../controllers/announcementController');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/authMiddleware');
+const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
 const { uploadDocument } = require('../middleware/uploadMiddleware');
 const {
   validateObjectIdParam,
@@ -16,12 +17,13 @@ const {
 
 const router = express.Router();
 
-router.get('/', optionalAuth, validatePaginationQuery(), getAnnouncements);
-router.get('/:id', optionalAuth, validateObjectIdParam('id'), getAnnouncement);
+router.get('/', optionalAuth, cacheResponse('announcements', 60), validatePaginationQuery(), getAnnouncements);
+router.get('/:id', optionalAuth, cacheResponse('announcements', 60), validateObjectIdParam('id'), getAnnouncement);
 router.post(
   '/',
   requireAuth,
   requireAdmin,
+  invalidateCache('announcements'),
   uploadDocument.single('attachment'),
   validateEnumField('type', ['news', 'academic', 'event', 'holiday', 'general']),
   validateEnumField('priority', ['normal', 'high', 'urgent']),
@@ -32,6 +34,7 @@ router.put(
   '/:id',
   requireAuth,
   requireAdmin,
+  invalidateCache('announcements'),
   validateObjectIdParam('id'),
   uploadDocument.single('attachment'),
   validateEnumField('type', ['news', 'academic', 'event', 'holiday', 'general']),
@@ -39,6 +42,6 @@ router.put(
   validateEnumField('status', ['draft', 'published']),
   updateAnnouncement
 );
-router.delete('/:id', requireAuth, requireAdmin, validateObjectIdParam('id'), deleteAnnouncement);
+router.delete('/:id', requireAuth, requireAdmin, invalidateCache('announcements'), validateObjectIdParam('id'), deleteAnnouncement);
 
 module.exports = router;

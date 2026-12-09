@@ -6,13 +6,14 @@ const {
   deleteCommittee,
 } = require('../controllers/committeeController');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/authMiddleware');
-const { requireFields, validateObjectIdParam } = require('../middleware/validateMiddleware');
+const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
+const { requireFields, validateObjectIdParam, validatePaginationQuery } = require('../middleware/validateMiddleware');
 
 const router = express.Router();
 
-router.get('/', optionalAuth, getCommittees);
-router.post('/', requireAuth, requireAdmin, requireFields(['name', 'purpose']), createCommittee);
-router.put('/:id', requireAuth, requireAdmin, validateObjectIdParam('id'), updateCommittee);
-router.delete('/:id', requireAuth, requireAdmin, validateObjectIdParam('id'), deleteCommittee);
+router.get('/', optionalAuth, cacheResponse('committees', 300), validatePaginationQuery(), getCommittees);
+router.post('/', requireAuth, requireAdmin, invalidateCache('committees'), requireFields(['name', 'purpose']), createCommittee);
+router.put('/:id', requireAuth, requireAdmin, invalidateCache('committees'), validateObjectIdParam('id'), updateCommittee);
+router.delete('/:id', requireAuth, requireAdmin, invalidateCache('committees'), validateObjectIdParam('id'), deleteCommittee);
 
 module.exports = router;

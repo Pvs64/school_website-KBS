@@ -7,6 +7,7 @@ const {
   deleteAdmissionEnquiry,
 } = require('../controllers/admissionController');
 const { requireAuth, requireAdmin } = require('../middleware/authMiddleware');
+const { cacheResponse, invalidateCache } = require('../middleware/cacheMiddleware');
 const { admissionLimiter } = require('../middleware/rateLimiters');
 const {
   requireFields,
@@ -18,8 +19,8 @@ const {
 
 const router = express.Router();
 
-router.get('/', getAdmissionContent);
-router.put('/', requireAuth, requireAdmin, updateAdmissionContent);
+router.get('/', cacheResponse('admissions', 300), getAdmissionContent);
+router.put('/', requireAuth, requireAdmin, invalidateCache('admissions'), updateAdmissionContent);
 
 router.post(
   '/enquiries',
