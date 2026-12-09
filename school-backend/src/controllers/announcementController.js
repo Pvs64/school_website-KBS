@@ -1,4 +1,4 @@
-﻿const Announcement = require('../models/Announcement');
+const Announcement = require('../models/Announcement');
 const { ApiError, asyncHandler } = require('../middleware/errorMiddleware');
 const { uploadToStorage, deleteFromStorage } = require('../middleware/uploadMiddleware');
 const { sanitizeString, escapeRegex } = require('../utils/sanitize');

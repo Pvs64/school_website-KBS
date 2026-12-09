@@ -60,7 +60,7 @@ app.use(cookieParser());
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
-// Static assets (default bundled assets + local upload fallback)
+//Static assets (default bundles assets + local upload fallback)
 app.use('/defaults', express.static(path.resolve(__dirname, 'public/defaults')));
 app.use('/uploads', express.static(path.resolve(__dirname, 'uploads')));
 
