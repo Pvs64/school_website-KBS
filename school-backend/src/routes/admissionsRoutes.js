@@ -8,17 +8,35 @@ const {
 } = require('../controllers/admissionController');
 const { requireAuth, requireAdmin } = require('../middleware/authMiddleware');
 const { admissionLimiter } = require('../middleware/rateLimiters');
+const {
+  requireFields,
+  validateEmailField,
+  validateEnumField,
+  validateObjectIdParam,
+  validatePaginationQuery,
+} = require('../middleware/validateMiddleware');
 
 const router = express.Router();
 
-// Public Admission CMS content + Admin edit
 router.get('/', getAdmissionContent);
 router.put('/', requireAuth, requireAdmin, updateAdmissionContent);
 
-// Admission Enquiries / Online Applications
-router.post('/enquiries', admissionLimiter, submitAdmissionEnquiry);
-router.get('/enquiries', requireAuth, requireAdmin, getAdmissionEnquiries);
-router.patch('/enquiries/:id/status', requireAuth, requireAdmin, updateAdmissionEnquiry);
-router.delete('/enquiries/:id', requireAuth, requireAdmin, deleteAdmissionEnquiry);
+router.post(
+  '/enquiries',
+  admissionLimiter,
+  requireFields(['studentName', 'gradeApplying', 'parentName', 'phone']),
+  validateEmailField('email'),
+  submitAdmissionEnquiry
+);
+router.get('/enquiries', requireAuth, requireAdmin, validatePaginationQuery(), getAdmissionEnquiries);
+router.patch(
+  '/enquiries/:id/status',
+  requireAuth,
+  requireAdmin,
+  validateObjectIdParam('id'),
+  validateEnumField('status', ['Under Review', 'Interview Scheduled', 'Pending Documents', 'Approved', 'Rejected']),
+  updateAdmissionEnquiry
+);
+router.delete('/enquiries/:id', requireAuth, requireAdmin, validateObjectIdParam('id'), deleteAdmissionEnquiry);
 
 module.exports = router;

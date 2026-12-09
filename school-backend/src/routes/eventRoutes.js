@@ -8,13 +8,33 @@ const {
 } = require('../controllers/eventController');
 const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/authMiddleware');
 const { uploadImage } = require('../middleware/uploadMiddleware');
+const {
+  validateObjectIdParam,
+  validatePaginationQuery,
+  validateEnumField,
+} = require('../middleware/validateMiddleware');
 
 const router = express.Router();
 
-router.get('/', optionalAuth, getEvents);
+router.get('/', optionalAuth, validatePaginationQuery(), getEvents);
 router.get('/:idOrSlug', optionalAuth, getEventById);
-router.post('/', requireAuth, requireAdmin, uploadImage.single('coverImage'), createEvent);
-router.put('/:id', requireAuth, requireAdmin, uploadImage.single('coverImage'), updateEvent);
-router.delete('/:id', requireAuth, requireAdmin, deleteEvent);
+router.post(
+  '/',
+  requireAuth,
+  requireAdmin,
+  uploadImage.single('coverImage'),
+  validateEnumField('status', ['upcoming', 'completed', 'cancelled']),
+  createEvent
+);
+router.put(
+  '/:id',
+  requireAuth,
+  requireAdmin,
+  validateObjectIdParam('id'),
+  uploadImage.single('coverImage'),
+  validateEnumField('status', ['upcoming', 'completed', 'cancelled']),
+  updateEvent
+);
+router.delete('/:id', requireAuth, requireAdmin, validateObjectIdParam('id'), deleteEvent);
 
 module.exports = router;
