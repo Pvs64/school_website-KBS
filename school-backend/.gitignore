@@ -3,5 +3,6 @@ node_modules/
 .env.*
 !.env.example
 uploads/
+backups/
 logs/
 *.log
