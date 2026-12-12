@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Save, Trash2, Lock, LogOut, Globe, Phone, Home } from 'lucide-react';
+import { Save, Trash2, Lock, LogOut, Globe, Phone, Home, Mail, UserPlus, ShieldCheck } from 'lucide-react';
 import { cmsApi, resolveMediaUrl } from '../../services/api';
 import authService from '../../services/authService';
 import uploadService from '../../services/uploadService';
@@ -13,20 +13,44 @@ import FormField from '../../components/admin/FormField';
 
 const SettingsManagement = () => {
   const { refreshSettings } = useSiteSettings();
-  const { logoutAll } = useAuth();
+  const { user, logoutAll, refreshUser } = useAuth();
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
 
-  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [securityTab, setSecurityTab] = useState('password');
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '', otp: '' });
+  const [pwOtpSent, setPwOtpSent] = useState(false);
   const [pwSaving, setPwSaving] = useState(false);
+
+  const [emailForm, setEmailForm] = useState({ currentPassword: '', newEmail: '', currentOtp: '', newOtp: '' });
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
+  const [emailSaving, setEmailSaving] = useState(false);
+
+  const [admins, setAdmins] = useState([]);
+  const [adminForm, setAdminForm] = useState({ name: '', email: '', password: '', currentOtp: '', newOtp: '' });
+  const [adminOtpSent, setAdminOtpSent] = useState(false);
+  const [adminSaving, setAdminSaving] = useState(false);
+
+  const loadAdmins = async () => {
+    try {
+      const res = await authService.getAdmins();
+      setAdmins(res.data?.data || []);
+    } catch {
+      // Ignore if unavailable
+    }
+  };
 
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await cmsApi.getSettings();
-        setForm(res.data?.data || {});
+        const [settingsRes, adminsRes] = await Promise.all([
+          cmsApi.getSettings(),
+          authService.getAdmins().catch(() => ({ data: { data: [] } })),
+        ]);
+        setForm(settingsRes.data?.data || {});
+        setAdmins(adminsRes.data?.data || []);
       } catch (err) {
         setNotice({ type: 'error', text: err.response?.data?.error || 'Failed to load site settings' });
       } finally {
@@ -80,21 +104,155 @@ const SettingsManagement = () => {
     }
   };
 
-  const handlePasswordChange = async (e) => {
-    e.preventDefault();
+  const handleRequestPasswordOtp = async () => {
+    if (!pwForm.currentPassword || !pwForm.newPassword) {
+      setNotice({ type: 'error', text: 'Enter current and new password before requesting OTP.' });
+      return;
+    }
     if (pwForm.newPassword !== pwForm.confirmPassword) {
       setNotice({ type: 'error', text: 'New password and confirmation do not match.' });
       return;
     }
     setPwSaving(true);
     try {
-      const res = await authService.changePassword(pwForm.currentPassword, pwForm.newPassword);
-      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      const res = await authService.requestOtp({
+        action: 'change_password',
+        currentPassword: pwForm.currentPassword,
+        newPassword: pwForm.newPassword,
+      });
+      setPwOtpSent(true);
+      setNotice({ type: 'success', text: res.data?.message || 'Verification OTP sent to your Gmail.' });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.response?.data?.error || 'Failed to send verification OTP.' });
+    } finally {
+      setPwSaving(false);
+    }
+  };
+
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    if (!pwOtpSent) {
+      await handleRequestPasswordOtp();
+      return;
+    }
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      setNotice({ type: 'error', text: 'New password and confirmation do not match.' });
+      return;
+    }
+    setPwSaving(true);
+    try {
+      const res = await authService.changePassword(
+        pwForm.currentPassword,
+        pwForm.newPassword,
+        pwForm.otp.trim()
+      );
+      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '', otp: '' });
+      setPwOtpSent(false);
       setNotice({ type: 'success', text: res.data?.message || 'Password updated.' });
     } catch (err) {
       setNotice({ type: 'error', text: err.response?.data?.error || 'Password change failed' });
     } finally {
       setPwSaving(false);
+    }
+  };
+
+  const handleRequestEmailOtp = async () => {
+    if (!emailForm.currentPassword || !emailForm.newEmail) {
+      setNotice({ type: 'error', text: 'Enter current password and new email first.' });
+      return;
+    }
+    setEmailSaving(true);
+    try {
+      const res = await authService.requestOtp({
+        action: 'change_email',
+        currentPassword: emailForm.currentPassword,
+        newEmail: emailForm.newEmail.trim(),
+      });
+      setEmailOtpSent(true);
+      setNotice({
+        type: 'success',
+        text: res.data?.message || 'OTPs sent to both your current Gmail and the new email.',
+      });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.response?.data?.error || 'Failed to send verification OTPs.' });
+    } finally {
+      setEmailSaving(false);
+    }
+  };
+
+  const handleEmailChange = async (e) => {
+    e.preventDefault();
+    if (!emailOtpSent) {
+      await handleRequestEmailOtp();
+      return;
+    }
+    setEmailSaving(true);
+    try {
+      const res = await authService.changeEmail(
+        emailForm.currentPassword,
+        emailForm.newEmail.trim(),
+        emailForm.currentOtp.trim(),
+        emailForm.newOtp.trim()
+      );
+      setEmailForm({ currentPassword: '', newEmail: '', currentOtp: '', newOtp: '' });
+      setEmailOtpSent(false);
+      await Promise.all([refreshUser(), loadAdmins()]);
+      setNotice({ type: 'success', text: res.data?.message || 'Administrator email updated.' });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.response?.data?.error || 'Email change failed.' });
+    } finally {
+      setEmailSaving(false);
+    }
+  };
+
+  const handleRequestAdminOtp = async () => {
+    if (!adminForm.name || !adminForm.email || !adminForm.password) {
+      setNotice({ type: 'error', text: 'Enter full name, email, and password first.' });
+      return;
+    }
+    setAdminSaving(true);
+    try {
+      const res = await authService.requestOtp({
+        action: 'add_admin',
+        name: adminForm.name.trim(),
+        email: adminForm.email.trim(),
+        password: adminForm.password,
+      });
+      setAdminOtpSent(true);
+      setNotice({
+        type: 'success',
+        text: res.data?.message || 'OTPs sent to your Gmail and the new admin email.',
+      });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.response?.data?.error || 'Failed to send verification OTPs.' });
+    } finally {
+      setAdminSaving(false);
+    }
+  };
+
+  const handleCreateAdmin = async (e) => {
+    e.preventDefault();
+    if (!adminOtpSent) {
+      await handleRequestAdminOtp();
+      return;
+    }
+    setAdminSaving(true);
+    try {
+      const res = await authService.createAdmin({
+        name: adminForm.name.trim(),
+        email: adminForm.email.trim(),
+        password: adminForm.password,
+        currentOtp: adminForm.currentOtp.trim(),
+        newOtp: adminForm.newOtp.trim(),
+      });
+      setAdminForm({ name: '', email: '', password: '', currentOtp: '', newOtp: '' });
+      setAdminOtpSent(false);
+      await loadAdmins();
+      setNotice({ type: 'success', text: res.data?.message || 'New admin created.' });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.response?.data?.error || 'Failed to create admin.' });
+    } finally {
+      setAdminSaving(false);
     }
   };
 
@@ -362,8 +520,8 @@ const SettingsManagement = () => {
       </form>
 
       <AdminCard
-        title="Admin Security & Sessions"
-        subtitle="Update your administrator password or revoke all active sessions"
+        title="Admin Security, Email & Accounts"
+        subtitle={`Signed in as ${user?.email || 'Admin'} — email/password changes require Gmail OTP verification`}
         icon={Lock}
         headerRight={
           <button
@@ -376,40 +534,286 @@ const SettingsManagement = () => {
           </button>
         }
       >
-        <form onSubmit={handlePasswordChange} className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-          <FormField
-            label="Current Password"
-            type="password"
-            required
-            value={pwForm.currentPassword}
-            onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
-          />
-          <FormField
-            label="New Password (min 8 chars)"
-            type="password"
-            required
-            minLength={8}
-            value={pwForm.newPassword}
-            onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
-          />
-          <div className="flex gap-2 items-end">
-            <FormField
-              label="Confirm Password"
-              type="password"
-              required
-              className="flex-1"
-              value={pwForm.confirmPassword}
-              onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })}
-            />
-            <button
-              type="submit"
-              disabled={pwSaving}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-blue-700"
-            >
-              {pwSaving ? 'Updating...' : 'Update'}
-            </button>
+        <div className="flex flex-wrap gap-2 mb-5 pb-4 border-b border-slate-100">
+          {[
+            { id: 'password', label: 'Change Password', icon: Lock },
+            { id: 'email', label: 'Change Login Email', icon: Mail },
+            { id: 'admins', label: 'Add Admin Account', icon: UserPlus },
+          ].map((tab) => {
+            const TabIcon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSecurityTab(tab.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+                  securityTab === tab.id
+                    ? 'bg-blue-700 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                <TabIcon size={14} />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {securityTab === 'password' && (
+          <form onSubmit={handlePasswordChange} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <FormField
+                label="Current Password"
+                type="password"
+                required
+                value={pwForm.currentPassword}
+                onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+              />
+              <FormField
+                label="New Password (min 8 chars)"
+                type="password"
+                required
+                minLength={8}
+                value={pwForm.newPassword}
+                onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+              />
+              <FormField
+                label="Confirm Password"
+                type="password"
+                required
+                value={pwForm.confirmPassword}
+                onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })}
+              />
+            </div>
+
+            {pwOtpSent && (
+              <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row gap-3 sm:items-end">
+                <FormField
+                  label={`6-Digit OTP sent to ${user?.email || 'your Gmail'}`}
+                  required
+                  maxLength={6}
+                  placeholder="Enter 6-digit OTP"
+                  className="flex-1"
+                  value={pwForm.otp}
+                  onChange={(e) => setPwForm({ ...pwForm, otp: e.target.value })}
+                />
+                <button
+                  type="button"
+                  disabled={pwSaving}
+                  onClick={handleRequestPasswordOtp}
+                  className="px-4 py-2.5 rounded-xl border border-blue-200 bg-white text-blue-800 text-xs font-bold hover:bg-blue-100"
+                >
+                  Resend OTP
+                </button>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2">
+              {pwOtpSent && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPwOtpSent(false);
+                    setPwForm({ ...pwForm, otp: '' });
+                  }}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold"
+                >
+                  Cancel
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={pwSaving}
+                className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-blue-700 disabled:opacity-60"
+              >
+                {pwSaving
+                  ? 'Processing...'
+                  : pwOtpSent
+                  ? 'Verify OTP & Update Password'
+                  : 'Send OTP to Gmail'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {securityTab === 'email' && (
+          <form onSubmit={handleEmailChange} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <FormField
+                label="Current Login Email"
+                value={user?.email || ''}
+                disabled
+              />
+              <FormField
+                label="New Admin Email"
+                type="email"
+                required
+                placeholder="newadmin@gmail.com"
+                value={emailForm.newEmail}
+                onChange={(e) => setEmailForm({ ...emailForm, newEmail: e.target.value })}
+              />
+              <FormField
+                label="Current Password"
+                type="password"
+                required
+                value={emailForm.currentPassword}
+                onChange={(e) => setEmailForm({ ...emailForm, currentPassword: e.target.value })}
+              />
+            </div>
+
+            {emailOtpSent && (
+              <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
+                <p className="text-xs font-semibold text-blue-900">
+                  Enter both 6-digit verification OTPs sent to your current Gmail and the new email address.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    label={`OTP from Current Gmail (${user?.email || ''})`}
+                    required
+                    maxLength={6}
+                    placeholder="Current Gmail OTP"
+                    value={emailForm.currentOtp}
+                    onChange={(e) => setEmailForm({ ...emailForm, currentOtp: e.target.value })}
+                  />
+                  <FormField
+                    label={`OTP from New Email (${emailForm.newEmail})`}
+                    required
+                    maxLength={6}
+                    placeholder="New Email OTP"
+                    value={emailForm.newOtp}
+                    onChange={(e) => setEmailForm({ ...emailForm, newOtp: e.target.value })}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2">
+              {emailOtpSent && (
+                <button
+                  type="button"
+                  disabled={emailSaving}
+                  onClick={handleRequestEmailOtp}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50"
+                >
+                  Resend OTPs
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={emailSaving}
+                className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-blue-700 disabled:opacity-60"
+              >
+                {emailSaving
+                  ? 'Processing...'
+                  : emailOtpSent
+                  ? 'Verify Both OTPs & Update Email'
+                  : 'Send OTPs to Current & New Email'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {securityTab === 'admins' && (
+          <div className="space-y-6">
+            {admins.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {admins.map((adm) => (
+                  <div
+                    key={adm.id}
+                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900 truncate">{adm.name}</p>
+                      <p className="text-xs text-slate-500 truncate">{adm.email}</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold flex-shrink-0">
+                      <ShieldCheck size={12} />
+                      Admin
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateAdmin} className="space-y-4 pt-2 border-t border-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <FormField
+                  label="Full Name"
+                  required
+                  placeholder="Admin Name"
+                  value={adminForm.name}
+                  onChange={(e) => setAdminForm({ ...adminForm, name: e.target.value })}
+                />
+                <FormField
+                  label="New Admin Email"
+                  type="email"
+                  required
+                  placeholder="newadmin@gmail.com"
+                  value={adminForm.email}
+                  onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })}
+                />
+                <FormField
+                  label="Password (min 8 chars)"
+                  type="password"
+                  required
+                  minLength={8}
+                  value={adminForm.password}
+                  onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })}
+                />
+              </div>
+
+              {adminOtpSent && (
+                <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
+                  <p className="text-xs font-semibold text-blue-900">
+                    Dual verification required: enter the OTP sent to your Gmail and the OTP sent to the new admin email.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField
+                      label={`OTP from Your Gmail (${user?.email || ''})`}
+                      required
+                      maxLength={6}
+                      placeholder="Your Gmail OTP"
+                      value={adminForm.currentOtp}
+                      onChange={(e) => setAdminForm({ ...adminForm, currentOtp: e.target.value })}
+                    />
+                    <FormField
+                      label={`OTP from New Email (${adminForm.email})`}
+                      required
+                      maxLength={6}
+                      placeholder="New Admin Email OTP"
+                      value={adminForm.newOtp}
+                      onChange={(e) => setAdminForm({ ...adminForm, newOtp: e.target.value })}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2">
+                {adminOtpSent && (
+                  <button
+                    type="button"
+                    disabled={adminSaving}
+                    onClick={handleRequestAdminOtp}
+                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50"
+                  >
+                    Resend OTPs
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={adminSaving}
+                  className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-blue-700 disabled:opacity-60"
+                >
+                  {adminSaving
+                    ? 'Processing...'
+                    : adminOtpSent
+                    ? 'Verify OTPs & Create Admin'
+                    : 'Send Verification OTPs'}
+                </button>
+              </div>
+            </form>
           </div>
-        </form>
+        )}
       </AdminCard>
     </div>
   );
