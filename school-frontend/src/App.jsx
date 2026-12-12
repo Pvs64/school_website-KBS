@@ -4,6 +4,7 @@ import { SiteSettingsProvider } from './context/SiteSettingsContext';
 import MainLayout from './layouts/MainLayout';
 import AdminLayout from './layouts/AdminLayout';
 import AdminRoute from './routes/AdminRoute';
+import TileBackdrop from './components/common/TileBackdrop';
 
 import Home from './pages/Home';
 import About from './pages/About';
@@ -35,6 +36,7 @@ function App() {
     <AuthProvider>
       <SiteSettingsProvider>
         <Router>
+          <TileBackdrop />
           <Routes>
             {/* Public Website */}
             <Route path="/" element={<MainLayout />}>

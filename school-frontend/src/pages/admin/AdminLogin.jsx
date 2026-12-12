@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -13,15 +13,11 @@ import { useAuth } from '../../context/AuthContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { resolveMediaUrl } from '../../services/api';
 
-const TILE_COUNT = 2200;
-const TILES = Array.from({ length: TILE_COUNT }, (_, idx) => idx);
-
 const AdminLogin = () => {
   const { isAuthenticated, isAdmin, loading, login } = useAuth();
   const { settings } = useSiteSettings();
   const navigate = useNavigate();
   const location = useLocation();
-  const backdropRef = useRef(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,14 +29,6 @@ const AdminLogin = () => {
     const target = location.state?.from?.pathname || '/admin/dashboard';
     return <Navigate to={target} replace />;
   }
-
-  const handlePointerMove = (e) => {
-    const el = backdropRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -61,48 +49,9 @@ const AdminLogin = () => {
   const logoUrl = resolveMediaUrl(settings?.logo?.url);
 
   return (
-    <div
-      ref={backdropRef}
-      onPointerMove={handlePointerMove}
-      className="relative min-h-screen w-full overflow-hidden bg-white flex items-center justify-center p-3 sm:p-6 lg:p-10"
-      style={{ '--spot-x': '50%', '--spot-y': '45%' }}
-    >
-      {/* Ambient White-Base Theme Halos */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -left-24 h-96 w-96 rounded-full bg-blue-200/45 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 -right-24 h-[28rem] w-[28rem] rounded-full bg-purple-200/40 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-amber-100/60 blur-3xl"
-      />
-
-      {/* Pointer Glow Aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          background:
-            'radial-gradient(420px circle at var(--spot-x) var(--spot-y), rgba(59, 130, 246, 0.14), rgba(147, 51, 234, 0.07) 40%, transparent 72%)',
-        }}
-      />
-
-      {/* Interactive Render-Style Small Square Tile Grid */}
-      <div
-        aria-hidden="true"
-        className="kbs-tile-grid absolute inset-0 z-0 overflow-hidden select-none"
-      >
-        {TILES.map((idx) => (
-          <div key={idx} className="kbs-tile" />
-        ))}
-      </div>
-
+    <div className="relative z-10 min-h-screen w-full overflow-hidden bg-transparent flex items-center justify-center p-3 sm:p-6 lg:p-10">
       {/* Main Responsive Book Shell */}
-      <div className="relative z-10 w-full max-w-md sm:max-w-lg lg:max-w-4xl pointer-events-none">
+      <div className="relative z-10 w-full max-w-md sm:max-w-lg lg:max-w-4xl">
         {/* Stacked Page Depth Under-Layer on Desktop */}
         <div
           aria-hidden="true"
@@ -110,7 +59,7 @@ const AdminLogin = () => {
         />
 
         {/* Hardcover Book Frame */}
-        <div className="pointer-events-auto relative rounded-[1.75rem] lg:rounded-[2.1rem] bg-gradient-to-br from-blue-950 via-indigo-900 to-purple-950 p-2 sm:p-3 lg:p-3.5 shadow-[0_28px_80px_-16px_rgba(30,58,138,0.45)] ring-1 ring-amber-300/35">
+        <div className="relative rounded-[1.75rem] lg:rounded-[2.1rem] bg-gradient-to-br from-blue-950 via-indigo-900 to-purple-950 p-2 sm:p-3 lg:p-3.5 shadow-[0_28px_80px_-16px_rgba(30,58,138,0.45)] ring-1 ring-amber-300/35">
           {/* Top-Center Gold Satin Bookmark Ribbon */}
           <div
             aria-hidden="true"

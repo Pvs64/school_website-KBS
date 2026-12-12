@@ -62,7 +62,7 @@ const Teachers = () => {
       : 0;
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20">
+    <div className="min-h-screen bg-transparent pb-20">
       <PageHero
         eyebrow="Our Dedicated Educators"
         title="Meet Our"

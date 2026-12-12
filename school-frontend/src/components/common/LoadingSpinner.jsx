@@ -1,6 +1,6 @@
 const LoadingSpinner = ({ label = 'Loading...', fullScreen = false, compact = false }) => {
   const containerClass = fullScreen
-    ? 'min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4 gap-3.5'
+    ? 'relative z-10 min-h-screen flex flex-col items-center justify-center bg-transparent px-4 gap-3.5'
     : compact
     ? 'py-8 flex flex-col items-center justify-center gap-2.5'
     : 'py-16 md:py-20 flex flex-col items-center justify-center gap-3.5';

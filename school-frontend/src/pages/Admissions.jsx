@@ -33,7 +33,7 @@ const Admissions = () => {
   const allClasses = (content?.classGroups || []).flatMap((g) => (g.classes || []).map((c) => c.name));
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+    <div className="min-h-screen bg-transparent">
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-r from-blue-800 via-blue-700 to-purple-800 text-white py-12 sm:py-16 md:py-24">
         <div className="container max-w-7xl mx-auto px-4 sm:px-6">
@@ -127,7 +127,7 @@ const Admissions = () => {
 
       {/* Age / Eligibility Criteria */}
       {content?.ageCriteria?.length > 0 && (
-        <section className="py-12 bg-slate-50 border-y border-slate-200">
+        <section className="py-12 bg-white/45 border-y border-slate-200/70">
           <div className="container mx-auto px-4 max-w-5xl">
             <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 text-center mb-8">
               Eligibility &amp; Age Criteria
@@ -218,7 +218,7 @@ const Admissions = () => {
 
       {/* Fee Structure (Optional toggle from Admin) */}
       {content?.showFees && content?.feeCategories?.length > 0 && (
-        <section className="py-12 bg-slate-50 border-t border-slate-200">
+        <section className="py-12 bg-white/45 border-t border-slate-200/70">
           <div className="container mx-auto px-4 max-w-6xl">
             <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 text-center mb-8 flex items-center justify-center gap-2">
               <IndianRupee size={24} className="text-blue-700" />

@@ -58,7 +58,7 @@ const EventsPage = () => {
   const pastCount = events.length - upcomingCount;
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20">
+    <div className="min-h-screen bg-transparent pb-20">
       <PageHero
         eyebrow="School Calendar & Activities"
         title="Events &"

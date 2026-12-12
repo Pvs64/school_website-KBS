@@ -76,7 +76,7 @@ const AlbumDetail = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20">
+    <div className="min-h-screen bg-transparent pb-20">
       <section className="bg-gradient-to-r from-blue-900 to-indigo-900 text-white py-12 md:py-16">
         <div className="container mx-auto px-4 max-w-5xl">
           <Link

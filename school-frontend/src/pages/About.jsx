@@ -50,7 +50,7 @@ const About = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white overflow-x-hidden">
+    <div className="min-h-screen bg-transparent overflow-x-hidden">
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-r from-blue-800 via-blue-700 to-purple-800 text-white py-12 sm:py-16 md:py-24">
         <div className="container relative max-w-7xl mx-auto px-4 sm:px-6">
@@ -117,7 +117,7 @@ const About = () => {
 
       {/* School Introduction & History */}
       {(about?.schoolIntroduction || about?.historyText) && (
-        <section className="py-12 md:py-16 bg-white border-b border-slate-100">
+        <section className="py-12 md:py-16 bg-white/55 border-b border-slate-100">
           <div className="container mx-auto px-4 max-w-5xl space-y-6">
             {about.schoolIntroduction && (
               <div>
@@ -136,7 +136,7 @@ const About = () => {
       )}
 
       {/* Mission & Vision */}
-      <section className="py-16 bg-gradient-to-b from-slate-50 via-white to-slate-100">
+      <section className="py-16 bg-transparent">
         <div className="container mx-auto px-4 grid md:grid-cols-2 gap-8">
           <div className="bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
             <div className="flex items-center mb-4">
@@ -162,7 +162,7 @@ const About = () => {
 
       {/* Core Values */}
       {about?.coreValues?.length > 0 && (
-        <section className="py-16 bg-slate-50">
+        <section className="py-16 bg-white/40">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center mb-12">
               <p className="text-sm font-semibold tracking-[0.2em] uppercase text-blue-500">Our Pillars</p>
@@ -194,7 +194,7 @@ const About = () => {
 
       {/* Guiding Minds / Leadership */}
       {leaders.length > 0 && (
-        <section className="py-16 bg-gradient-to-b from-slate-50 to-blue-50">
+        <section className="py-16 bg-blue-50/35">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center mb-12">
               <p className="text-sm font-semibold tracking-[0.2em] uppercase text-blue-500">Leadership Insights</p>
@@ -249,7 +249,7 @@ const About = () => {
 
       {/* Infrastructure & Achievements */}
       {(about?.infrastructureHighlights?.length > 0 || about?.achievements?.length > 0) && (
-        <section className="py-14 bg-white">
+        <section className="py-14 bg-white/50">
           <div className="container mx-auto px-4 grid md:grid-cols-2 gap-8">
             {about.infrastructureHighlights?.length > 0 && (
               <div className="space-y-4">

@@ -6,7 +6,7 @@ const NotFound = () => {
   const { settings } = useSiteSettings();
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center bg-slate-50 px-4 py-16">
+    <div className="min-h-[80vh] flex items-center justify-center bg-transparent px-4 py-16">
       <div className="max-w-xl w-full text-center bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-slate-100">
         <div className="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white font-extrabold text-4xl shadow-lg mb-6">
           404

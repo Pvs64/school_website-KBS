@@ -211,4 +211,27 @@ test.describe('KBS Public School E2E', () => {
     await expect(page).toHaveURL(/\/admin\/dashboard/);
     await expect(page.getByText('Amit Singh').first()).toBeVisible();
   });
+
+  test('highlights the exact background square tile directly under the cursor', async ({ page }) => {
+    await setupPublicApiMocks(page);
+    await page.goto('/admin/login');
+    await expect(page.getByText('Sign In to Console')).toBeVisible();
+
+    const targetX = 140;
+    const targetY = 380;
+    await page.mouse.move(targetX, targetY);
+
+    const rects = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll('.kbs-tile-active')).map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+    });
+
+    expect(rects.length).toBeGreaterThan(0);
+    const matching = rects.find(
+      (r) => targetX >= r.left - 1 && targetX <= r.right + 1 && targetY >= r.top - 1 && targetY <= r.bottom + 1
+    );
+    expect(matching).toBeDefined();
+  });
 });

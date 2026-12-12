@@ -40,7 +40,7 @@ const Academics = () => {
   const selectedWing = wings.find((w) => w.id === activeWing) || wings[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-transparent text-slate-900">
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 text-white py-16 md:py-24">
         <div className="container mx-auto px-4 max-w-4xl text-center">
@@ -177,7 +177,7 @@ const Academics = () => {
 
       {/* Facilities */}
       {content?.facilities?.length > 0 && (
-        <section className="py-16 bg-white border-y border-slate-200">
+        <section className="py-16 bg-white/55 border-y border-slate-200/70">
           <div className="container mx-auto px-4 max-w-6xl">
             <h2 className="text-3xl font-extrabold text-slate-900 text-center mb-10">
               Laboratories &amp; Academic Facilities
@@ -224,8 +224,9 @@ const Academics = () => {
       )}
 
       {/* Achievements & Documents */}
+      {/* Achievements & Documents */}
       {(content?.achievements?.length > 0 || content?.documents?.length > 0) && (
-        <section className="py-12 bg-white border-t border-slate-200">
+        <section className="py-12 bg-white/55 border-t border-slate-200/70">
           <div className="container mx-auto px-4 max-w-5xl grid md:grid-cols-2 gap-8">
             {content.achievements?.length > 0 && (
               <div className="space-y-3">
@@ -270,7 +271,7 @@ const Academics = () => {
 
       {/* FAQs */}
       {content?.faqs?.length > 0 && (
-        <section className="py-16 bg-slate-100/70 border-t border-slate-200">
+        <section className="py-16 bg-transparent border-t border-slate-200/70">
           <div className="container mx-auto px-4 max-w-3xl">
             <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 text-center mb-8">
               Frequently Asked Questions

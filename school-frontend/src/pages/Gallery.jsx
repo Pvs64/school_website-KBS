@@ -29,7 +29,7 @@ const Gallery = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20">
+    <div className="min-h-screen bg-transparent pb-20">
       <PageHero
         eyebrow="Memories & Milestones"
         title="School"
