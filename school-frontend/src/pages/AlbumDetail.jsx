@@ -10,6 +10,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { galleryApi, resolveMediaUrl } from '../services/api';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const AlbumDetail = () => {
   const { slug } = useParams();
@@ -49,9 +50,8 @@ const AlbumDetail = () => {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-24 px-4 text-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-2 border-blue-200 border-t-blue-600 mb-4" />
-        <p className="text-slate-600 font-medium">Loading photo album...</p>
+      <div className="container mx-auto py-16 px-4">
+        <LoadingSpinner label="Loading photo album..." />
       </div>
     );
   }

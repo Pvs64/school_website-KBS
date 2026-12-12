@@ -6,11 +6,65 @@
   html {
     scroll-behavior: smooth;
     font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
   }
 
   /* Improved accessibility focus outlines */
   :focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 2px;
+  }
+}
+
+@keyframes kbs-book-flip {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 0.95;
+  }
+  45% {
+    transform: rotateY(-170deg);
+    opacity: 0.9;
+  }
+  55% {
+    transform: rotateY(-180deg);
+    opacity: 0;
+  }
+  100% {
+    transform: rotateY(-180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes kbs-book-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.kbs-book-loader {
+  perspective: 320px;
+  animation: kbs-book-float 1.8s ease-in-out infinite;
+}
+
+.kbs-book-page {
+  transform-origin: left center;
+  animation: kbs-book-flip 1.5s ease-in-out infinite;
+}
+
+.kbs-book-page-delay {
+  animation-delay: 0.55s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kbs-book-loader,
+  .kbs-book-page {
+    animation: none;
   }
 }

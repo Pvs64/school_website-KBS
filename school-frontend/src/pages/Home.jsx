@@ -13,6 +13,7 @@ import { announcementsApi, resolveMediaUrl } from '../services/api';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { renderIcon } from '../utils/iconMap';
 import { stripEmojis } from '../utils/text';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const Home = () => {
   const { settings, loading: settingsLoading } = useSiteSettings();
@@ -223,9 +224,7 @@ const Home = () => {
           </div>
 
           {loading ? (
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-blue-200 border-t-blue-600" />
-            </div>
+            <LoadingSpinner compact label="Loading announcements..." />
           ) : error ? (
             <div className="bg-red-50 text-red-700 p-6 rounded-xl max-w-md mx-auto text-center">
               <p className="font-semibold">{error}</p>

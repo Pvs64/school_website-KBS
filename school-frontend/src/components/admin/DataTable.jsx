@@ -1,4 +1,5 @@
 import EmptyState from './EmptyState';
+import LoadingSpinner from '../common/LoadingSpinner';
 
 const DataTable = ({
   columns = [],
@@ -13,9 +14,8 @@ const DataTable = ({
 }) => {
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-10 text-center">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-blue-200 border-t-blue-600 mb-2.5" />
-        <p className="text-sm text-slate-500 font-medium">{loadingText}</p>
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+        <LoadingSpinner compact label={loadingText} />
       </div>
     );
   }
