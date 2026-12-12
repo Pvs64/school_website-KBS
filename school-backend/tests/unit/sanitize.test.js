@@ -19,8 +19,9 @@ describe('sanitize utility', () => {
     assert.equal({}.polluted, undefined);
   });
 
-  it('trims, strips control chars, and enforces max length in sanitizeString', () => {
+  it('trims, strips control chars, strips emojis, and enforces max length in sanitizeString', () => {
     assert.equal(sanitizeString('  Hello\x00 World  ', 11), 'Hello World');
+    assert.equal(sanitizeString('📢 Urgent Notice 🎉 School Holiday 🏫'), 'Urgent Notice School Holiday');
     assert.equal(sanitizeString('abcdef', 3), 'abc');
     assert.equal(sanitizeString(null), '');
   });

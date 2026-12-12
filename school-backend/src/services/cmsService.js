@@ -3,7 +3,20 @@ const AboutContent = require('../models/AboutContent');
 const AcademicContent = require('../models/AcademicContent');
 const AdmissionContent = require('../models/AdmissionContent');
 const { ApiError } = require('../middleware/errorMiddleware');
-const { sanitizeUrl } = require('../utils/sanitize');
+const { sanitizeUrl, stripEmojis } = require('../utils/sanitize');
+
+const stripEmojisDeep = (input) => {
+  if (typeof input === 'string') return stripEmojis(input);
+  if (Array.isArray(input)) return input.map(stripEmojisDeep);
+  if (input && typeof input === 'object' && !(input instanceof Date)) {
+    const out = {};
+    for (const [k, v] of Object.entries(input)) {
+      out[k] = stripEmojisDeep(v);
+    }
+    return out;
+  }
+  return input;
+};
 
 const ALLOWED_FIELDS = {
   SiteSetting: [
@@ -84,7 +97,7 @@ const sanitizeCmsPayload = (resourceName, rawBody = {}) => {
   const payload = {};
   for (const field of allowed) {
     if (rawBody[field] !== undefined) {
-      payload[field] = rawBody[field];
+      payload[field] = stripEmojisDeep(rawBody[field]);
     }
   }
 

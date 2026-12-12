@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { announcementsApi, resolveMediaUrl } from '../services/api';
+import { stripEmojis } from '../utils/text';
 import PageHero from '../components/common/PageHero';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorState from '../components/common/ErrorState';
@@ -114,15 +115,15 @@ const Announcements = () => {
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="px-2.5 py-1 rounded-full text-xs font-bold capitalize bg-blue-50 text-blue-800">
-                      {item.type} • {item.category}
+                      {stripEmojis(item.type)} - {stripEmojis(item.category)}
                     </span>
                     <span className="text-xs text-slate-500 flex items-center gap-1">
                       <Calendar size={12} />
                       {new Date(item.publishedAt || item.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900 mb-2">{item.title}</h2>
-                  <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed">{item.body}</p>
+                  <h2 className="text-lg font-bold text-slate-900 mb-2">{stripEmojis(item.title)}</h2>
+                  <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed">{stripEmojis(item.body)}</p>
                 </div>
 
                 {item.attachment?.url && (
@@ -155,15 +156,15 @@ const Announcements = () => {
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
                 <span className="text-xs font-bold uppercase text-blue-600">
-                  {activeNotice.type} • {activeNotice.category}
+                  {stripEmojis(activeNotice.type)} - {stripEmojis(activeNotice.category)}
                 </span>
-                <h3 className="text-xl font-bold text-slate-900 mt-1">{activeNotice.title}</h3>
+                <h3 className="text-xl font-bold text-slate-900 mt-1">{stripEmojis(activeNotice.title)}</h3>
               </div>
               <button onClick={() => setActiveNotice(null)} className="p-1 text-slate-400">
                 <X size={20} />
               </button>
             </div>
-            <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{activeNotice.body}</p>
+            <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{stripEmojis(activeNotice.body)}</p>
             {activeNotice.attachment?.url && (
               <a
                 href={resolveMediaUrl(activeNotice.attachment.url)}

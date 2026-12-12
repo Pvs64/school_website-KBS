@@ -2,19 +2,22 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { announcementsApi } from '../../services/api';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { stripEmojis } from '../../utils/text';
 
 const TrackSequence = ({ items }) => (
   <div className="flex items-center">
     {items.map((item, idx) => (
       <div key={idx} className="flex items-center">
-        <span className="mx-4 text-sm md:text-base whitespace-nowrap">• {item.text}</span>
+        <span className="mx-3 sm:mx-4 text-xs sm:text-sm md:text-base whitespace-nowrap text-slate-800 font-medium">
+          {stripEmojis(item.text)}
+        </span>
         <Link
           to={item.linkUrl}
-          className="text-sm md:text-base font-semibold text-red-700 underline underline-offset-2 hover:text-red-800 mx-2 whitespace-nowrap"
+          className="text-xs sm:text-sm md:text-base font-semibold text-red-700 underline underline-offset-2 hover:text-red-800 mx-2 whitespace-nowrap"
         >
-          {item.linkText}
+          {stripEmojis(item.linkText)}
         </Link>
-        <span className="w-8" />
+        <span className="w-6 sm:w-8" />
       </div>
     ))}
   </div>
@@ -65,7 +68,7 @@ const MovingAnnouncementBar = () => {
         <div className="bg-white border-y-2 border-red-700 shadow-md rounded-md overflow-hidden">
           <div className="flex">
             <div className="bg-red-700 text-white font-semibold px-4 md:px-6 py-2 flex items-center text-xs md:text-sm whitespace-nowrap rounded-l-md">
-              {barConfig?.label || 'IMPORTANT UPDATES'}
+              {stripEmojis(barConfig?.label) || 'IMPORTANT UPDATES'}
             </div>
             <div className="relative overflow-hidden flex-1">
               <div className="h-full flex items-center">

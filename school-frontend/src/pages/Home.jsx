@@ -12,6 +12,7 @@ import {
 import { announcementsApi, resolveMediaUrl } from '../services/api';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { renderIcon } from '../utils/iconMap';
+import { stripEmojis } from '../utils/text';
 
 const Home = () => {
   const { settings, loading: settingsLoading } = useSiteSettings();
@@ -255,9 +256,9 @@ const Home = () => {
                         </span>
                       </div>
                       <h3 className="text-lg font-semibold mb-2 text-slate-900 line-clamp-2">
-                        {ann.title}
+                        {stripEmojis(ann.title)}
                       </h3>
-                      <p className="text-slate-600 text-sm line-clamp-3">{ann.body}</p>
+                      <p className="text-slate-600 text-sm line-clamp-3">{stripEmojis(ann.body)}</p>
                     </div>
                   </div>
                 ))}
