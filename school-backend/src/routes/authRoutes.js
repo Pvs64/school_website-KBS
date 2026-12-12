@@ -4,10 +4,14 @@ const {
   logout,
   logoutAll,
   getMe,
+  requestOtp,
   changePassword,
+  changeEmail,
+  getAdmins,
+  createAdmin,
 } = require('../controllers/authController');
-const { requireAuth } = require('../middleware/authMiddleware');
-const { loginLimiter } = require('../middleware/rateLimiters');
+const { requireAuth, requireAdmin } = require('../middleware/authMiddleware');
+const { loginLimiter, otpLimiter } = require('../middleware/rateLimiters');
 const {
   requireFields,
   validateEmailField,
@@ -27,11 +31,38 @@ router.post('/logout', requireAuth, logout);
 router.post('/logout-all', requireAuth, logoutAll);
 router.get('/me', requireAuth, getMe);
 router.post(
+  '/request-otp',
+  requireAuth,
+  requireAdmin,
+  otpLimiter,
+  requireFields(['action']),
+  requestOtp
+);
+router.post(
   '/change-password',
   requireAuth,
-  requireFields(['currentPassword', 'newPassword']),
+  requireAdmin,
+  requireFields(['currentPassword', 'newPassword', 'otp']),
   validatePasswordStrength('newPassword'),
   changePassword
+);
+router.post(
+  '/change-email',
+  requireAuth,
+  requireAdmin,
+  requireFields(['currentPassword', 'newEmail', 'currentOtp', 'newOtp']),
+  validateEmailField('newEmail', { required: true }),
+  changeEmail
+);
+router.get('/admins', requireAuth, requireAdmin, getAdmins);
+router.post(
+  '/admins',
+  requireAuth,
+  requireAdmin,
+  requireFields(['name', 'email', 'password', 'currentOtp', 'newOtp']),
+  validateEmailField('email', { required: true }),
+  validatePasswordStrength('password'),
+  createAdmin
 );
 
 module.exports = router;

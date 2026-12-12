@@ -1,7 +1,7 @@
 const authService = require('../services/authService');
 const { asyncHandler } = require('../middleware/errorMiddleware');
 const { COOKIE_NAME, getCookieOptions } = require('../middleware/authMiddleware');
-const { sendSuccess } = require('../utils/apiResponse');
+const { sendSuccess, sendCreated } = require('../utils/apiResponse');
 const { logActivity } = require('../utils/activityLogger');
 
 const getClearCookieOptions = () => {
@@ -70,11 +70,22 @@ const getMe = asyncHandler(async (req, res) => {
   });
 });
 
+const requestOtp = asyncHandler(async (req, res) => {
+  const result = await authService.requestVerificationOtp(req.user._id, req.body);
+
+  return sendSuccess(res, result, {
+    message: result.sentToNew
+      ? 'Verification OTPs sent to both your Gmail and the new email address.'
+      : 'Verification OTP sent to your Gmail.',
+  });
+});
+
 const changePassword = asyncHandler(async (req, res) => {
   const { user, token } = await authService.updateUserPassword(
     req.user._id,
     req.body.currentPassword,
-    req.body.newPassword
+    req.body.newPassword,
+    req.body.otp
   );
 
   res.cookie(COOKIE_NAME, token, getCookieOptions());
@@ -85,7 +96,7 @@ const changePassword = asyncHandler(async (req, res) => {
     action: 'PASSWORD_CHANGE',
     resource: 'Auth',
     resourceId: user._id,
-    summary: `Changed password for ${user.email}`,
+    summary: `Changed password with OTP verification for ${user.email}`,
   });
 
   return sendSuccess(res, undefined, {
@@ -93,10 +104,53 @@ const changePassword = asyncHandler(async (req, res) => {
   });
 });
 
+const changeEmail = asyncHandler(async (req, res) => {
+  const { user, token, profile } = await authService.updateUserEmail(req.user._id, req.body);
+
+  res.cookie(COOKIE_NAME, token, getCookieOptions());
+
+  await logActivity({
+    req,
+    admin: user,
+    action: 'EMAIL_CHANGE',
+    resource: 'Auth',
+    resourceId: user._id,
+    summary: `Updated admin email to ${user.email} with dual OTP verification`,
+  });
+
+  return sendSuccess(res, undefined, {
+    message: `Administrator email updated to ${user.email}.`,
+    meta: { user: profile },
+  });
+});
+
+const getAdmins = asyncHandler(async (req, res) => {
+  const admins = await authService.listAdmins();
+  return sendSuccess(res, admins);
+});
+
+const createAdmin = asyncHandler(async (req, res) => {
+  const created = await authService.createAdminWithOtp(req.user._id, req.body);
+
+  await logActivity({
+    req,
+    action: 'CREATE',
+    resource: 'AdminUser',
+    resourceId: created.id,
+    summary: `Added new admin account ${created.email} with dual OTP verification`,
+  });
+
+  return sendCreated(res, created, `Admin account ${created.email} created successfully.`);
+});
+
 module.exports = {
   login,
   logout,
   logoutAll,
   getMe,
+  requestOtp,
   changePassword,
+  changeEmail,
+  getAdmins,
+  createAdmin,
 };

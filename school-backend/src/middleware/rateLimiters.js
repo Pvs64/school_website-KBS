@@ -33,8 +33,15 @@ const apiLimiter = createLimiter(
   'Too many requests. Please slow down.'
 );
 
+const otpLimiter = createLimiter(
+  15 * 60 * 1000,
+  12,
+  'Too many OTP verification requests. Please try again after 15 minutes.'
+);
+
 module.exports = {
   loginLimiter,
+  otpLimiter,
   contactLimiter,
   admissionLimiter,
   apiLimiter,
