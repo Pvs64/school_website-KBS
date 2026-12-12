@@ -37,8 +37,8 @@ const Gallery = () => {
         description="Explore our latest school events, celebrations, science fairs, and campus moments."
       />
 
-      <div className="container mx-auto px-4 -mt-6">
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 mb-8 flex flex-wrap justify-center gap-2">
+      <div className="relative z-20 container mx-auto max-w-6xl px-4 -mt-8">
+        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-3.5 sm:p-4 mb-8 flex flex-wrap justify-center gap-2">
           {categories.map((cat) => (
             <button
               key={cat}

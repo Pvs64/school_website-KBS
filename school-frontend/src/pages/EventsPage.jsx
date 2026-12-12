@@ -66,51 +66,55 @@ const EventsPage = () => {
         description="Explore upcoming campus activities, examinations, PTMs, and photo memories from past events."
       />
 
-      <div className="container mx-auto px-4 max-w-6xl -mt-6">
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 md:p-5 mb-8 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex gap-2 bg-slate-100 p-1 rounded-xl">
+      <div className="relative z-20 container mx-auto px-4 max-w-6xl -mt-8">
+        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 md:p-5 mb-8">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+            <div className="grid grid-cols-3 sm:inline-flex gap-1.5 bg-slate-100 p-1 rounded-xl w-full lg:w-auto">
               <button
+                type="button"
                 onClick={() => setTab('upcoming')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold ${
-                  tab === 'upcoming' ? 'bg-blue-900 text-white' : 'text-slate-600'
+                className={`px-3 sm:px-4 py-2 rounded-lg text-xs font-bold text-center whitespace-nowrap transition ${
+                  tab === 'upcoming' ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Upcoming ({upcomingCount})
               </button>
               <button
+                type="button"
                 onClick={() => setTab('past')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold ${
-                  tab === 'past' ? 'bg-blue-900 text-white' : 'text-slate-600'
+                className={`px-3 sm:px-4 py-2 rounded-lg text-xs font-bold text-center whitespace-nowrap transition ${
+                  tab === 'past' ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Past Events ({pastCount})
+                Past ({pastCount})
               </button>
               <button
+                type="button"
                 onClick={() => setTab('all')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold ${
-                  tab === 'all' ? 'bg-blue-900 text-white' : 'text-slate-600'
+                className={`px-3 sm:px-4 py-2 rounded-lg text-xs font-bold text-center whitespace-nowrap transition ${
+                  tab === 'all' ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 All ({events.length})
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-3 flex-1 justify-end">
-              <div className="relative min-w-[220px]">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto lg:flex-1 lg:justify-end">
+              <div className="relative w-full sm:flex-1 lg:max-w-xs">
+                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Search events..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white"
                 />
               </div>
               <select
+                aria-label="Filter events by category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+                className="w-full sm:w-44 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white"
               >
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>

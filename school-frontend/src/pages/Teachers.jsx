@@ -85,55 +85,58 @@ const Teachers = () => {
         </div>
       </PageHero>
 
-      <div className="container mx-auto px-4 -mt-6">
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 md:p-5 mb-8 grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div className="relative md:col-span-2">
+      <div className="relative z-20 container mx-auto max-w-6xl px-4 -mt-8">
+        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-4 md:p-5 mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+          <div className="relative sm:col-span-2 lg:col-span-5">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Search teachers by name, subject, or qualification..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+              className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white"
             />
             {searchTerm && (
               <button
+                type="button"
+                aria-label="Clear search"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
                 <X size={15} />
               </button>
             )}
           </div>
           <select
+            aria-label="Filter by section"
             value={selectedSection}
             onChange={(e) => setSelectedSection(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+            className="w-full lg:col-span-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white"
           >
             {sections.map((s) => (
               <option key={s} value={s}>{s === 'All' ? 'All Sections' : s}</option>
             ))}
           </select>
-          <div className="flex gap-2">
-            <select
-              value={selectedSubject}
-              onChange={(e) => setSelectedSubject(e.target.value)}
-              className="w-1/2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
-            >
-              {subjects.map((s) => (
-                <option key={s} value={s}>{s === 'All' ? 'All Subjects' : s}</option>
-              ))}
-            </select>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="w-1/2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
-            >
-              <option value="order">Default Order</option>
-              <option value="name">Name (A-Z)</option>
-              <option value="experience">Experience</option>
-            </select>
-          </div>
+          <select
+            aria-label="Filter by subject"
+            value={selectedSubject}
+            onChange={(e) => setSelectedSubject(e.target.value)}
+            className="w-full lg:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white"
+          >
+            {subjects.map((s) => (
+              <option key={s} value={s}>{s === 'All' ? 'All Subjects' : s}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Sort teachers"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="w-full sm:col-span-2 lg:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white"
+          >
+            <option value="order">Default Order</option>
+            <option value="name">Name (A-Z)</option>
+            <option value="experience">Experience</option>
+          </select>
         </div>
 
         {loading ? (
