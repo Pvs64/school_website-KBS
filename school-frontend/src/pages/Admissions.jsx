@@ -35,14 +35,14 @@ const Admissions = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-blue-800 via-blue-700 to-purple-800 text-white py-16 md:py-24">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-wrap items-center gap-8">
-            <div className="flex-1 min-w-[260px]">
+      <section className="relative overflow-hidden bg-gradient-to-r from-blue-800 via-blue-700 to-purple-800 text-white py-12 sm:py-16 md:py-24">
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 min-w-0">
               <p className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-200 mb-2">
                 {content?.heroBadge || `Admissions ${content?.academicYear || ''}`}
               </p>
-              <h1 className="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 leading-tight">
                 {content?.heroTitle}{' '}
                 <span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent">
                   {content?.heroHighlight}
@@ -70,7 +70,7 @@ const Admissions = () => {
             </div>
 
             {content?.heroStats?.length > 0 && (
-              <div className="flex-1 min-w-[260px]">
+              <div className="lg:col-span-5 min-w-0">
                 <div className="bg-white/10 border border-white/20 rounded-2xl p-6 backdrop-blur-xl">
                   <div className="flex items-center mb-4">
                     <ClipboardList size={20} className="mr-2 text-yellow-300" />

@@ -52,16 +52,16 @@ const About = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white overflow-x-hidden">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-blue-800 via-blue-700 to-purple-800 text-white py-16 md:py-24">
-        <div className="container relative mx-auto px-4">
-          <div className="flex flex-wrap items-center gap-8">
-            <div className="flex-1 min-w-[260px]">
+      <section className="relative overflow-hidden bg-gradient-to-r from-blue-800 via-blue-700 to-purple-800 text-white py-12 sm:py-16 md:py-24">
+        <div className="container relative max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 min-w-0">
               {about?.heroEyebrow && (
                 <p className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-200 mb-2">
                   {about.heroEyebrow}
                 </p>
               )}
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight">
                 {about?.heroTitle}{' '}
                 <span className="bg-gradient-to-r from-yellow-300 to-amber-400 bg-clip-text text-transparent">
                   {about?.heroHighlight}
@@ -89,7 +89,7 @@ const About = () => {
             </div>
 
             {about?.quickFacts?.length > 0 && (
-              <div className="flex-1 min-w-[260px]">
+              <div className="lg:col-span-5 min-w-0">
                 <div className="bg-white/10 border border-white/20 rounded-2xl p-6 backdrop-blur-xl shadow-2xl">
                   <div className="flex items-center mb-4">
                     <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center mr-3">

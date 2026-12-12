@@ -60,10 +60,10 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-      <section className="relative overflow-hidden bg-gradient-to-r from-blue-800 via-blue-700 to-purple-800 text-white py-14 md:py-24">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
-            <div className="flex-1 min-w-0 order-2 lg:order-1">
+      <section className="relative overflow-hidden bg-gradient-to-r from-blue-800 via-blue-700 to-purple-800 text-white py-12 sm:py-16 md:py-24">
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-7 min-w-0">
               <p className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-200 mb-4">
                 Contact {settings?.schoolName || 'Our School'}
               </p>
@@ -97,14 +97,14 @@ const Contact = () => {
             </div>
 
             {adminCards.length > 0 && (
-              <div className="flex-1 min-w-[260px] order-1 lg:order-2">
-                <div className="bg-white/10 border border-white/20 rounded-2xl p-6 backdrop-blur-xl shadow-2xl">
+              <div className="lg:col-span-5 min-w-0 w-full">
+                <div className="bg-white/10 border border-white/20 rounded-2xl p-5 sm:p-6 backdrop-blur-xl shadow-2xl">
                   {contact.adminHeadName && (
-                    <div className="flex items-center mb-6">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center mr-4">
-                        <User className="text-white" size={24} />
+                    <div className="flex items-center mb-5 sm:mb-6">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center mr-3.5 sm:mr-4 flex-shrink-0">
+                        <User className="text-white" size={22} />
                       </div>
-                      <div className="text-sm tracking-wider text-blue-100 font-semibold">
+                      <div className="text-sm tracking-wider text-blue-100 font-semibold min-w-0 break-words">
                         {contact.adminHeadName}
                       </div>
                     </div>
@@ -114,11 +114,11 @@ const Contact = () => {
                       const Icon = info.icon;
                       return (
                         <li key={idx} className="flex items-center p-3 rounded-xl bg-white/10">
-                          <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mr-4">
+                          <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mr-3 sm:mr-4 flex-shrink-0">
                             <Icon size={16} />
                           </span>
-                          <div>
-                            <div className="font-bold text-base">{info.value}</div>
+                          <div className="min-w-0">
+                            <div className="font-bold text-sm sm:text-base break-all">{info.value}</div>
                             <div className="text-blue-200 text-xs">{info.label}</div>
                           </div>
                         </li>
@@ -132,7 +132,7 @@ const Contact = () => {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-10 md:py-14">
+      <div className="container max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-14">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
           {/* Form */}
           <section id="contact-form">

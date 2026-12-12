@@ -65,45 +65,45 @@ const Navbar = () => {
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? 'bg-gradient-to-r from-blue-950/85 to-purple-950/95 backdrop-blur-2xl shadow-2xl py-3 border-b border-blue-900/60'
-            : 'bg-gradient-to-r from-blue-900/85 to-purple-900/85 backdrop-blur-2xl py-5'
+            ? 'bg-gradient-to-r from-blue-950/90 to-purple-950/95 backdrop-blur-2xl shadow-2xl py-2.5 md:py-3 border-b border-blue-900/60'
+            : 'bg-gradient-to-r from-blue-900/90 to-purple-900/90 backdrop-blur-2xl py-3 md:py-4'
         }`}
       >
-        <div className="container mx-auto px-4">
-          <div className="flex justify-between items-center">
-            <Link to="/" onClick={handleNavClick} className="flex items-center space-x-3 group relative">
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 bg-white/10">
+        <div className="container max-w-7xl mx-auto px-3 sm:px-4">
+          <div className="flex justify-between items-center gap-3">
+            <Link to="/" onClick={handleNavClick} className="flex items-center space-x-2.5 sm:space-x-3 group relative min-w-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-105 bg-white/10 flex-shrink-0">
                 {logoUrl ? (
-                  <img src={logoUrl} alt={`${schoolName} Logo`} className="w-10 h-10 object-contain" />
+                  <img src={logoUrl} alt={`${schoolName} Logo`} className="w-8 h-8 sm:w-9 sm:h-9 object-contain" />
                 ) : (
-                  <School size={24} className="text-white" />
+                  <School size={22} className="text-white" />
                 )}
               </div>
-              <div>
-                <h1 className="text-xl font-bold bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-lg xl:text-xl font-bold bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent truncate">
                   {schoolName}
                 </h1>
                 {affiliation && (
-                  <p className={`text-xs ${scrolled ? 'text-blue-200' : 'text-blue-100'}`}>
+                  <p className={`text-[11px] sm:text-xs truncate ${scrolled ? 'text-blue-200' : 'text-blue-100'}`}>
                     {affiliation}
                   </p>
                 )}
               </div>
             </Link>
 
-            <div className="hidden lg:flex items-center space-x-1">
+            <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 flex-shrink-0">
               {navItems.map((item) => (
                 <Link
                   key={item.name}
                   to={item.path}
                   onClick={handleNavClick}
-                  className={`relative flex items-center px-5 py-3 rounded-lg transition-all duration-300 group ${
+                  className={`relative flex items-center px-2.5 xl:px-4 py-2 rounded-lg text-sm xl:text-[15px] font-medium whitespace-nowrap transition-all duration-300 group ${
                     scrolled
                       ? 'text-blue-100 hover:text-white hover:bg-white/10'
                       : 'text-white/90 hover:text-white hover:bg-white/15'
                   } ${location.pathname === item.path ? 'bg-white/20 text-white shadow-inner' : ''}`}
                 >
-                  <span className="mr-2 group-hover:scale-110 transition-transform">{item.icon}</span>
+                  <span className="mr-1.5 group-hover:scale-110 transition-transform">{item.icon}</span>
                   {item.name}
                   <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-gradient-to-r from-blue-300 to-purple-300 group-hover:w-3/4 transition-all duration-300" />
                 </Link>
@@ -112,7 +112,7 @@ const Navbar = () => {
 
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="lg:hidden p-3 rounded-xl text-white hover:bg-white/15 transition"
+              className="lg:hidden p-2.5 rounded-xl text-white hover:bg-white/15 transition flex-shrink-0"
               aria-label="Toggle Menu"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -132,7 +132,7 @@ const Navbar = () => {
           onClick={() => setIsOpen(false)}
         />
         <div
-          className={`absolute top-0 right-0 h-full w-80 bg-gradient-to-b from-blue-900 to-purple-900 shadow-2xl transform transition-transform duration-500 ease-out border-l border-white/10 ${
+          className={`absolute top-0 right-0 h-full w-[85vw] max-w-xs bg-gradient-to-b from-blue-900 to-purple-900 shadow-2xl transform transition-transform duration-500 ease-out border-l border-white/10 ${
             isOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
@@ -218,7 +218,7 @@ const Navbar = () => {
         </div>
       </div>
 
-      <div className={`transition-all duration-300 ${scrolled ? 'h-16' : 'h-20'}`} />
+      <div className={`transition-all duration-300 ${scrolled ? 'h-16' : 'h-[68px] md:h-[76px]'}`} />
     </>
   );
 };

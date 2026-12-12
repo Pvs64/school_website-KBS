@@ -95,9 +95,9 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
       {/* Hero Carousel */}
-      <section ref={heroRef} className="relative h-[75vh] md:h-[85vh] overflow-hidden bg-slate-900">
+      <section ref={heroRef} className="relative min-h-[460px] h-[72vh] sm:h-[78vh] lg:h-[85vh] max-h-[780px] overflow-hidden bg-slate-900">
         <div className="absolute inset-0">
           {heroImages.map((img, index) => (
             <div
@@ -119,9 +119,9 @@ const Home = () => {
           )}
         </div>
 
-        <div className="relative z-10 container mx-auto px-4 h-full flex flex-col justify-center">
+        <div className="relative z-10 container max-w-7xl mx-auto px-4 sm:px-6 h-full flex flex-col justify-center">
           <Motion.div
-            className="max-w-3xl"
+            className="max-w-3xl pr-8 sm:pr-0"
             initial={{ opacity: 0, y: 40 }}
             animate={heroInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7 }}
@@ -141,30 +141,30 @@ const Home = () => {
               </div>
             )}
 
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 text-white leading-tight">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 text-white leading-tight">
               {homepage.heroHeading || settings?.schoolName || 'Welcome'}
               {homepage.heroHighlight && (
-                <span className="block text-yellow-400 mt-2">{homepage.heroHighlight}</span>
+                <span className="block text-yellow-400 mt-1.5 sm:mt-2">{homepage.heroHighlight}</span>
               )}
             </h1>
 
             {homepage.heroDescription && (
-              <p className="text-lg md:text-xl mb-8 text-white/90 max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-lg lg:text-xl mb-6 sm:mb-8 text-white/90 max-w-2xl leading-relaxed">
                 {homepage.heroDescription}
               </p>
             )}
 
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-3 sm:gap-4">
               <Link
                 to="/admissions"
                 onClick={(e) => {
                   e.preventDefault();
                   goTo('/admissions');
                 }}
-                className="bg-gradient-to-r from-yellow-500 to-amber-500 text-gray-900 px-6 md:px-8 py-3 md:py-4 rounded-lg font-bold hover:from-yellow-600 hover:to-amber-600 transition flex items-center group"
+                className="bg-gradient-to-r from-yellow-500 to-amber-500 text-gray-900 px-5 sm:px-8 py-2.5 sm:py-4 rounded-lg text-sm sm:text-base font-bold hover:from-yellow-600 hover:to-amber-600 transition flex items-center group"
               >
                 Start Your Journey
-                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={20} />
+                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={18} />
               </Link>
               <Link
                 to="/about"
@@ -172,7 +172,7 @@ const Home = () => {
                   e.preventDefault();
                   goTo('/about');
                 }}
-                className="bg-transparent border-2 border-white/80 text-white px-6 md:px-8 py-3 md:py-4 rounded-lg font-semibold hover:bg-white hover:text-gray-900 transition"
+                className="bg-transparent border-2 border-white/80 text-white px-5 sm:px-8 py-2.5 sm:py-4 rounded-lg text-sm sm:text-base font-semibold hover:bg-white hover:text-gray-900 transition"
               >
                 Explore Our School
               </Link>
@@ -184,26 +184,26 @@ const Home = () => {
           <>
             <button
               onClick={prevSlide}
-              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full z-20"
+              className="hidden sm:flex absolute left-4 md:left-8 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full z-20"
               aria-label="Previous slide"
             >
               <ChevronLeft size={24} />
             </button>
             <button
               onClick={nextSlide}
-              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full z-20"
+              className="hidden sm:flex absolute right-4 md:right-8 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full z-20"
               aria-label="Next slide"
             >
               <ChevronRight size={24} />
             </button>
             <button
               onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-              className="absolute bottom-8 right-8 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full z-20"
+              className="absolute bottom-4 sm:bottom-8 right-4 sm:right-8 bg-black/30 hover:bg-black/50 text-white p-2.5 sm:p-3 rounded-full z-20"
               aria-label={isAutoPlaying ? 'Pause slideshow' : 'Play slideshow'}
             >
-              {isAutoPlaying ? <Pause size={20} /> : <Play size={20} />}
+              {isAutoPlaying ? <Pause size={18} /> : <Play size={18} />}
             </button>
-            <div className="absolute bottom-8 left-8 text-white/80 text-sm bg-black/30 px-3 py-1 rounded-full z-20">
+            <div className="absolute bottom-4 sm:bottom-8 left-4 sm:left-8 text-white/80 text-xs sm:text-sm bg-black/30 px-3 py-1 rounded-full z-20">
               {currentSlide + 1} / {heroImages.length}
             </div>
           </>
@@ -212,7 +212,7 @@ const Home = () => {
 
       {/* Latest Announcements */}
       <section className="py-12 md:py-16 bg-gradient-to-b from-slate-50 via-white to-slate-100">
-        <div className="container mx-auto px-4">
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6">
           <div className="mb-10">
             <p className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-500">Updates</p>
             <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">
@@ -282,7 +282,7 @@ const Home = () => {
       {/* Why Choose Us */}
       {features.length > 0 && (
         <section className="py-12 md:py-16 bg-gradient-to-b from-white to-blue-50">
-          <div className="container mx-auto px-4">
+          <div className="container max-w-7xl mx-auto px-4 sm:px-6">
             <h2 className="text-2xl md:text-3xl font-bold text-center mb-10 text-gray-800">
               Why Parents Choose {settings?.schoolName || 'Our School'}
             </h2>
@@ -307,7 +307,7 @@ const Home = () => {
       {/* Amenities */}
       {amenities.length > 0 && (
         <section className="py-12 md:py-16 bg-slate-900">
-          <div className="container mx-auto px-4">
+          <div className="container max-w-7xl mx-auto px-4 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-10">
               <p className="text-xs font-semibold tracking-[0.2em] uppercase text-sky-400">
                 Our Amenities
@@ -345,7 +345,7 @@ const Home = () => {
       {/* Stats */}
       {stats.length > 0 && (
         <section className="py-14 bg-gradient-to-b from-slate-50 via-white to-slate-100">
-          <div className="container mx-auto px-4">
+          <div className="container max-w-7xl mx-auto px-4 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-10">
               <p className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-500">
                 Our Impact in Numbers
@@ -381,7 +381,7 @@ const Home = () => {
       {/* Quick Access */}
       {quickLinks.length > 0 && (
         <section className="py-12 md:py-16 bg-gray-50">
-          <div className="container mx-auto px-4">
+          <div className="container max-w-7xl mx-auto px-4 sm:px-6">
             <h2 className="text-2xl md:text-3xl font-bold text-center mb-10 text-gray-800">
               Quick Access
             </h2>

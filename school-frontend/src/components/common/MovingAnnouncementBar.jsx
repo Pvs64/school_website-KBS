@@ -63,14 +63,14 @@ const MovingAnnouncementBar = () => {
   if (items.length === 0) return null;
 
   return (
-    <div className="fixed bottom-6 left-0 right-0 z-40">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="bg-white border-y-2 border-red-700 shadow-md rounded-md overflow-hidden">
-          <div className="flex">
-            <div className="bg-red-700 text-white font-semibold px-4 md:px-6 py-2 flex items-center text-xs md:text-sm whitespace-nowrap rounded-l-md">
-              {stripEmojis(barConfig?.label) || 'IMPORTANT UPDATES'}
+    <div className="fixed bottom-2 sm:bottom-4 left-0 right-0 z-40 px-2 sm:px-4">
+      <div className="max-w-6xl mx-auto">
+        <div className="bg-white border-y-2 border-red-700 shadow-lg rounded-lg overflow-hidden">
+          <div className="flex items-stretch">
+            <div className="bg-red-700 text-white font-semibold px-2.5 sm:px-5 py-1.5 sm:py-2 flex items-center text-[10px] sm:text-xs md:text-sm tracking-wide whitespace-nowrap rounded-l-md">
+              {stripEmojis(barConfig?.label) || 'UPDATES'}
             </div>
-            <div className="relative overflow-hidden flex-1">
+            <div className="relative overflow-hidden flex-1 min-w-0">
               <div className="h-full flex items-center">
                 <div className="marquee-track flex items-center w-[200%]">
                   <TrackSequence items={items} />

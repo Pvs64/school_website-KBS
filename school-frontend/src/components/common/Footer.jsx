@@ -144,23 +144,15 @@ const Footer = () => {
                 </div>
               </div>
 
-              <div className="flex flex-wrap justify-center md:justify-end gap-x-3 gap-y-1.5 text-xs sm:text-sm text-gray-300">
+              <div className="flex flex-wrap justify-center md:justify-end gap-x-4 gap-y-2 text-xs sm:text-sm text-gray-300">
                 <Link to="/" onClick={handleScrollTop} className="hover:text-white">Home</Link>
-                <span className="opacity-40">•</span>
                 <Link to="/about" onClick={handleScrollTop} className="hover:text-white">About</Link>
-                <span className="opacity-40">•</span>
                 <Link to="/academics" onClick={handleScrollTop} className="hover:text-white">Academics</Link>
-                <span className="opacity-40">•</span>
                 <Link to="/admissions" onClick={handleScrollTop} className="hover:text-white">Admissions</Link>
-                <span className="opacity-40">•</span>
                 <Link to="/teachers" onClick={handleScrollTop} className="hover:text-white">Teachers</Link>
-                <span className="opacity-40">•</span>
                 <Link to="/events" onClick={handleScrollTop} className="hover:text-white">Events</Link>
-                <span className="opacity-40">•</span>
                 <Link to="/gallery" onClick={handleScrollTop} className="hover:text-white">Gallery</Link>
-                <span className="opacity-40">•</span>
                 <Link to="/announcements" onClick={handleScrollTop} className="hover:text-white">Notices</Link>
-                <span className="opacity-40">•</span>
                 <Link to="/contact" onClick={handleScrollTop} className="hover:text-white">Contact</Link>
               </div>
             </div>
@@ -169,7 +161,7 @@ const Footer = () => {
 
         <div className="border-t border-gray-700" />
 
-        <div className="py-4 sm:py-5">
+        <div className="pt-4 sm:pt-5 pb-20 sm:pb-24">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <p className="text-center text-xs sm:text-sm text-gray-400">
               © {currentYear} {settings?.footer?.copyrightText || settings?.schoolName || ''}
