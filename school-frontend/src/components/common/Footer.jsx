@@ -59,8 +59,10 @@ const Footer = () => {
               <button type="button" onClick={handleScrollTop} className="focus:outline-none">
                 {logoUrl ? (
                   <img
-                    src={logoUrl}
+                    src={resolveMediaUrl(settings?.logo?.url, { width: 240 })}
                     alt={`${settings?.schoolName || 'School'} Logo`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-36 h-36 object-contain hover:scale-105 transition-transform duration-300"
                   />
                 ) : (

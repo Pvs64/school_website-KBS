@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { announcementsApi } from '../../services/api';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { stripEmojis } from '../../utils/text';
+import { readSwrCache, writeSwrCache, fetchWithDedupe } from '../../utils/swrCache';
 
 const TrackSequence = ({ items }) => (
   <div className="flex items-center">
@@ -25,14 +26,15 @@ const TrackSequence = ({ items }) => (
 
 const MovingAnnouncementBar = () => {
   const { settings } = useSiteSettings();
-  const [announcements, setAnnouncements] = useState([]);
+  const [announcements, setAnnouncements] = useState(() => readSwrCache('public_announcements') || []);
 
   useEffect(() => {
     let active = true;
-    announcementsApi
-      .getAll({ limit: 5 })
+    fetchWithDedupe('public_announcements', () => announcementsApi.getAll({ limit: 6 }))
       .then((res) => {
-        if (active) setAnnouncements(res.data?.data || []);
+        const list = res.data?.data || [];
+        writeSwrCache('public_announcements', list);
+        if (active) setAnnouncements(list);
       })
       .catch(() => {});
     return () => {

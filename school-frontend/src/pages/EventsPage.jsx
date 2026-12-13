@@ -12,10 +12,11 @@ import {
 import { eventsApi, resolveMediaUrl } from '../services/api';
 import PageHero from '../components/common/PageHero';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 const EventsPage = () => {
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState(() => readSwrCache('public_events') || []);
+  const [loading, setLoading] = useState(() => !readSwrCache('public_events'));
   const [tab, setTab] = useState('upcoming'); // upcoming | past | all
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -24,7 +25,11 @@ const EventsPage = () => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     eventsApi
       .getAll()
-      .then((res) => setEvents(res.data?.data || []))
+      .then((res) => {
+        const list = res.data?.data || [];
+        setEvents(list);
+        writeSwrCache('public_events', list);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -141,8 +146,10 @@ const EventsPage = () => {
               >
                 {ev.coverImage?.url && (
                   <img
-                    src={resolveMediaUrl(ev.coverImage.url)}
+                    src={resolveMediaUrl(ev.coverImage.url, { width: 900 })}
                     alt={ev.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-48 object-cover"
                   />
                 )}

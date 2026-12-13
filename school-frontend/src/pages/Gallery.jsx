@@ -9,17 +9,22 @@ import {
 import { galleryApi, resolveMediaUrl } from '../services/api';
 import PageHero from '../components/common/PageHero';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 const Gallery = () => {
-  const [albums, setAlbums] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [albums, setAlbums] = useState(() => readSwrCache('public_gallery') || []);
+  const [loading, setLoading] = useState(() => !readSwrCache('public_gallery'));
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     galleryApi
       .getAll()
-      .then((res) => setAlbums(res.data?.data || []))
+      .then((res) => {
+        const list = res.data?.data || [];
+        setAlbums(list);
+        writeSwrCache('public_gallery', list);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -74,9 +79,10 @@ const Gallery = () => {
                   <div className="h-56 bg-slate-100 relative overflow-hidden">
                     {coverUrl ? (
                       <img
-                        src={coverUrl}
+                        src={resolveMediaUrl(alb.coverImage?.url || alb.photos?.[0]?.url, { width: 800 })}
                         alt={alb.title}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       />
                     ) : (

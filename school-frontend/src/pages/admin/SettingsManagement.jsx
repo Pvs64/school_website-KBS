@@ -485,7 +485,13 @@ const SettingsManagement = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
               {(form.homepage?.heroImages || []).map((img, idx) => (
                 <div key={idx} className="relative rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100">
-                  <img src={resolveMediaUrl(img.url)} alt={img.caption || 'Hero'} className="w-full h-full object-cover" />
+                  <img
+                    src={resolveMediaUrl(img.url, { width: 500 })}
+                    alt={img.caption || 'Hero'}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
                   <button
                     type="button"
                     onClick={() =>

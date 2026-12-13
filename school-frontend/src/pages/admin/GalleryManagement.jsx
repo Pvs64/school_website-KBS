@@ -362,8 +362,10 @@ const GalleryManagement = () => {
                     >
                       <div className="relative h-44 bg-slate-200">
                         <img
-                          src={resolveMediaUrl(photo.url)}
+                          src={resolveMediaUrl(photo.url, { width: 600 })}
                           alt={photo.caption || 'Album photo'}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                         <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">
@@ -521,8 +523,10 @@ const GalleryManagement = () => {
                   <div className="h-44 bg-slate-100 relative overflow-hidden">
                     {alb.coverImage?.url ? (
                       <img
-                        src={resolveMediaUrl(alb.coverImage.url)}
+                        src={resolveMediaUrl(alb.coverImage.url, { width: 600 })}
                         alt={alb.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     ) : (

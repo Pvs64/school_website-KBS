@@ -17,6 +17,7 @@ const cacheResponse = (prefix, ttlSeconds = 120) => async (req, res, next) => {
     const cached = await cacheService.get(key);
     if (cached !== null) {
       res.setHeader('X-Cache', 'HIT');
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
       return res.status(200).json(cached);
     }
   } catch {
@@ -27,6 +28,7 @@ const cacheResponse = (prefix, ttlSeconds = 120) => async (req, res, next) => {
   res.json = (body) => {
     if (res.statusCode === 200 && body && body.success !== false) {
       res.setHeader('X-Cache', 'MISS');
+      res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
       cacheService.set(key, body, ttlSeconds).catch(() => {});
     }
     return originalJson(body);

@@ -198,8 +198,10 @@ const TeachersManagement = () => {
         <div className="flex items-center gap-3">
           {t.photo?.url ? (
             <img
-              src={resolveMediaUrl(t.photo.url)}
+              src={resolveMediaUrl(t.photo.url, { width: 160 })}
               alt={t.name}
+              loading="lazy"
+              decoding="async"
               className="w-10 h-10 rounded-xl object-cover border border-slate-200 flex-shrink-0"
             />
           ) : (

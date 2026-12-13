@@ -14,13 +14,15 @@ import { useSiteSettings } from '../context/SiteSettingsContext';
 import { renderIcon } from '../utils/iconMap';
 import { stripEmojis } from '../utils/text';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { readSwrCache, writeSwrCache, fetchWithDedupe } from '../utils/swrCache';
 
 const Home = () => {
   const { settings, loading: settingsLoading } = useSiteSettings();
-  const [announcements, setAnnouncements] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [announcements, setAnnouncements] = useState(() => readSwrCache('public_announcements') || []);
+  const [loading, setLoading] = useState(() => !readSwrCache('public_announcements'));
   const [error, setError] = useState(null);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [loadedSlides, setLoadedSlides] = useState({});
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const autoPlayRef = useRef(null);
 
@@ -42,12 +44,16 @@ const Home = () => {
 
   const fetchAnnouncements = async () => {
     try {
-      setLoading(true);
+      if (!readSwrCache('public_announcements')) setLoading(true);
       setError(null);
-      const res = await announcementsApi.getAll({ limit: 6 });
-      setAnnouncements(res.data?.data || []);
+      const res = await fetchWithDedupe('public_announcements', () => announcementsApi.getAll({ limit: 6 }));
+      const list = res.data?.data || [];
+      writeSwrCache('public_announcements', list);
+      setAnnouncements(list);
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to load announcements');
+      if (!readSwrCache('public_announcements')) {
+        setError(err.response?.data?.error || 'Failed to load announcements');
+      }
     } finally {
       setLoading(false);
     }
@@ -98,25 +104,36 @@ const Home = () => {
     <div className="min-h-screen bg-transparent overflow-x-hidden">
       {/* Hero Carousel */}
       <section ref={heroRef} className="relative min-h-[460px] h-[72vh] sm:h-[78vh] lg:h-[85vh] max-h-[780px] overflow-hidden bg-slate-900">
-        <div className="absolute inset-0">
-          {heroImages.map((img, index) => (
-            <div
-              key={index}
-              className={`absolute inset-0 transition-all duration-1000 ease-in-out transform ${
-                index === currentSlide ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
-              }`}
-            >
-              <img
-                src={resolveMediaUrl(img.url)}
-                alt={img.caption || ''}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-900/75 to-purple-900/55" />
-            </div>
-          ))}
-          {heroImages.length === 0 && (
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-900 to-purple-900" />
-          )}
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-900 to-purple-900">
+          {heroImages.map((img, index) => {
+            const nextIndex = heroImages.length ? (currentSlide + 1) % heroImages.length : 0;
+            const shouldMount =
+              index === currentSlide || index === nextIndex || Boolean(loadedSlides[index]);
+            if (!shouldMount) return null;
+
+            const isLoaded = Boolean(loadedSlides[index]);
+            return (
+              <div
+                key={img.url || index}
+                className={`absolute inset-0 transition-all duration-1000 ease-in-out transform ${
+                  index === currentSlide ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+                }`}
+              >
+                <img
+                  src={resolveMediaUrl(img.url, { width: 1440 })}
+                  alt={img.caption || ''}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'low'}
+                  decoding="async"
+                  onLoad={() => setLoadedSlides((prev) => (prev[index] ? prev : { ...prev, [index]: true }))}
+                  className={`w-full h-full object-cover transition-opacity duration-700 ${
+                    isLoaded ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-900/75 to-purple-900/55" />
+              </div>
+            );
+          })}
         </div>
 
         <div className="relative z-10 container max-w-7xl mx-auto px-4 sm:px-6 h-full flex flex-col justify-center">

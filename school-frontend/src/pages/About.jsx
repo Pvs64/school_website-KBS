@@ -13,20 +13,27 @@ import {
 import { cmsApi, committeesApi, leadershipApi, resolveMediaUrl } from '../services/api';
 import { renderIcon } from '../utils/iconMap';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 const About = () => {
-  const [about, setAbout] = useState(null);
-  const [leaders, setLeaders] = useState([]);
-  const [committees, setCommittees] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [about, setAbout] = useState(() => readSwrCache('about_content'));
+  const [leaders, setLeaders] = useState(() => readSwrCache('about_leaders') || []);
+  const [committees, setCommittees] = useState(() => readSwrCache('about_committees') || []);
+  const [loading, setLoading] = useState(() => !readSwrCache('about_content'));
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     Promise.all([cmsApi.getAbout(), leadershipApi.getAll(), committeesApi.getAll()])
       .then(([abRes, leadRes, commRes]) => {
-        setAbout(abRes.data?.data || {});
-        setLeaders(leadRes.data?.data || []);
-        setCommittees(commRes.data?.data || []);
+        const abData = abRes.data?.data || {};
+        const leadData = leadRes.data?.data || [];
+        const commData = commRes.data?.data || [];
+        setAbout(abData);
+        setLeaders(leadData);
+        setCommittees(commData);
+        writeSwrCache('about_content', abData);
+        writeSwrCache('about_leaders', leadData);
+        writeSwrCache('about_committees', commData);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -211,8 +218,10 @@ const About = () => {
                   <div className="bg-white rounded-2xl shadow-lg border border-slate-100 p-6 md:p-8 flex flex-col md:flex-row items-start gap-6">
                     {person.photo?.url ? (
                       <img
-                        src={resolveMediaUrl(person.photo.url)}
+                        src={resolveMediaUrl(person.photo.url, { width: 320 })}
                         alt={person.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-24 h-24 rounded-2xl object-cover border-2 border-white shadow-lg flex-shrink-0"
                       />
                     ) : (

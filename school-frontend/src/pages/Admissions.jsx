@@ -12,17 +12,22 @@ import { cmsApi, resolveMediaUrl } from '../services/api';
 import { renderIcon } from '../utils/iconMap';
 import AdmissionModal from '../components/common/AdmissionModal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 const Admissions = () => {
-  const [content, setContent] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [content, setContent] = useState(() => readSwrCache('admissions_content'));
+  const [loading, setLoading] = useState(() => !readSwrCache('admissions_content'));
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     cmsApi
       .getAdmissionsContent()
-      .then((res) => setContent(res.data?.data || {}))
+      .then((res) => {
+        const data = res.data?.data || {};
+        setContent(data);
+        writeSwrCache('admissions_content', data);
+      })
       .finally(() => setLoading(false));
   }, []);
 

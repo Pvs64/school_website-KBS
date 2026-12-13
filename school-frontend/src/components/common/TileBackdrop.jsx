@@ -1,7 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-const TILE_COUNT = 2400;
-const TILES = Array.from({ length: TILE_COUNT }, (_, idx) => idx);
+const computeTileCount = () => {
+  if (typeof window === 'undefined') return 900;
+  const tileSize = window.innerWidth >= 1024 ? 32 : 26;
+  const cols = Math.ceil(window.innerWidth / tileSize) + 2;
+  const rows = Math.ceil(window.innerHeight / tileSize) + 2;
+  return Math.min(1400, Math.max(320, cols * rows));
+};
 
 const TileBackdrop = () => {
   const containerRef = useRef(null);
@@ -9,6 +14,9 @@ const TileBackdrop = () => {
   const lastActiveIndexRef = useRef(-1);
   const timersRef = useRef(new Map());
   const metricsRef = useRef({ width: 0, cols: 0, colWidth: 32, rowHeight: 32, left: 0, top: 0 });
+  const [tileCount, setTileCount] = useState(computeTileCount);
+
+  const tiles = useMemo(() => Array.from({ length: tileCount }, (_, idx) => idx), [tileCount]);
 
   useEffect(() => {
     const timers = timersRef.current;
@@ -96,6 +104,7 @@ const TileBackdrop = () => {
 
     const handleResize = () => {
       metricsRef.current.width = 0;
+      setTileCount(computeTileCount());
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -131,7 +140,7 @@ const TileBackdrop = () => {
 
       {/* Interactive Small Square Tile Grid */}
       <div ref={gridRef} className="kbs-tile-grid absolute inset-0 overflow-hidden">
-        {TILES.map((idx) => (
+        {tiles.map((idx) => (
           <div key={idx} className="kbs-tile" />
         ))}
       </div>

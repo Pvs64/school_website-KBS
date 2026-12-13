@@ -121,9 +121,10 @@ const AlbumDetail = () => {
               >
                 <div className="aspect-[4/3] overflow-hidden bg-slate-100">
                   <img
-                    src={resolveMediaUrl(photo.url)}
+                    src={resolveMediaUrl(photo.url, { width: 800 })}
                     alt={photo.caption || album.title}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
                 </div>
@@ -156,8 +157,10 @@ const AlbumDetail = () => {
           </button>
           <div className="max-w-4xl max-h-[85vh] text-center" onClick={(e) => e.stopPropagation()}>
             <img
-              src={resolveMediaUrl(photos[activePhotoIndex].url)}
+              src={resolveMediaUrl(photos[activePhotoIndex].url, { width: 1400 })}
               alt={photos[activePhotoIndex].caption || album.title}
+              loading="lazy"
+              decoding="async"
               className="max-h-[75vh] mx-auto rounded-xl object-contain"
             />
             {photos[activePhotoIndex].caption && (

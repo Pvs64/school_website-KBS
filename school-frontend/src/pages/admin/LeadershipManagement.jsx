@@ -190,8 +190,10 @@ const LeadershipManagement = () => {
               <div className="flex flex-col md:flex-row gap-5 items-start">
                 {p.photo?.url ? (
                   <img
-                    src={resolveMediaUrl(p.photo.url)}
+                    src={resolveMediaUrl(p.photo.url, { width: 240 })}
                     alt={p.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-20 h-20 rounded-2xl object-cover border border-slate-200 flex-shrink-0"
                   />
                 ) : (

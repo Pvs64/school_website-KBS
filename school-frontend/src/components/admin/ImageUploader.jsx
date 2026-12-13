@@ -75,6 +75,8 @@ const ImageUploader = ({
           <img
             src={displayUrl}
             alt="Preview"
+            loading="lazy"
+            decoding="async"
             className="w-28 h-28 object-cover rounded-xl border border-slate-200 shadow-sm"
           />
           <button
@@ -92,7 +94,13 @@ const ImageUploader = ({
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 mb-3">
           {previews.map((item, idx) => (
             <div key={idx} className="relative rounded-lg overflow-hidden border border-slate-200 aspect-square">
-              <img src={item.url} alt={item.name} className="w-full h-full object-cover" />
+              <img
+                src={item.url}
+                alt={item.name}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
             </div>
           ))}
         </div>

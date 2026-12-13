@@ -9,14 +9,26 @@ const API = axios.create({
   withCredentials: true,
 });
 
-export const resolveMediaUrl = (url) => {
+export const resolveMediaUrl = (url, { width } = {}) => {
   if (!url) return '';
-  if (/^(https?:|data:|blob:)/i.test(url)) return url;
-  if (BASE_URL.startsWith('http')) {
-    const origin = BASE_URL.replace(/\/api\/?$/, '');
-    return `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
+  let resolved = url;
+  if (!/^(https?:|data:|blob:)/i.test(url)) {
+    if (BASE_URL.startsWith('http')) {
+      const origin = BASE_URL.replace(/\/api\/?$/, '');
+      resolved = `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
+    }
   }
-  return url;
+
+  // Inject responsive Cloudinary auto-format/quality/width delivery when un-transformed
+  if (
+    /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(resolved) &&
+    !/\/image\/upload\/[^/]*(?:f_auto|q_auto|w_\d+)/i.test(resolved)
+  ) {
+    const transforms = width ? `f_auto,q_auto,w_${width},c_limit` : 'f_auto,q_auto';
+    resolved = resolved.replace('/image/upload/', `/image/upload/${transforms}/`);
+  }
+
+  return resolved;
 };
 
 export const teachersApi = {

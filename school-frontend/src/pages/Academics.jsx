@@ -13,12 +13,13 @@ import {
 import { cmsApi, resolveMediaUrl } from '../services/api';
 import { renderIcon } from '../utils/iconMap';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 const Academics = () => {
-  const [content, setContent] = useState(null);
-  const [activeWing, setActiveWing] = useState('');
+  const [content, setContent] = useState(() => readSwrCache('academics_content'));
+  const [activeWing, setActiveWing] = useState(() => readSwrCache('academics_content')?.wings?.[0]?.id || '');
   const [openFaq, setOpenFaq] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !readSwrCache('academics_content'));
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -27,7 +28,10 @@ const Academics = () => {
       .then((res) => {
         const data = res.data?.data || {};
         setContent(data);
-        if (data.wings?.length) setActiveWing(data.wings[0].id);
+        writeSwrCache('academics_content', data);
+        if (data.wings?.length) {
+          setActiveWing((prev) => prev || data.wings[0].id);
+        }
       })
       .finally(() => setLoading(false));
   }, []);

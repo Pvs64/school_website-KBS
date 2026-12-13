@@ -15,10 +15,11 @@ import {
 import { teachersApi, resolveMediaUrl } from '../services/api';
 import PageHero from '../components/common/PageHero';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 const Teachers = () => {
-  const [teachers, setTeachers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [teachers, setTeachers] = useState(() => readSwrCache('public_teachers') || []);
+  const [loading, setLoading] = useState(() => !readSwrCache('public_teachers'));
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSection, setSelectedSection] = useState('All');
   const [selectedSubject, setSelectedSubject] = useState('All');
@@ -29,7 +30,11 @@ const Teachers = () => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     teachersApi
       .getAll()
-      .then((res) => setTeachers(res.data?.data || []))
+      .then((res) => {
+        const list = res.data?.data || [];
+        setTeachers(list);
+        writeSwrCache('public_teachers', list);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -160,8 +165,10 @@ const Teachers = () => {
                     <div className="flex items-start gap-4 mb-4">
                       {t.photo?.url ? (
                         <img
-                          src={resolveMediaUrl(t.photo.url)}
+                          src={resolveMediaUrl(t.photo.url, { width: 300 })}
                           alt={t.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-20 h-20 rounded-2xl object-cover border border-slate-200 flex-shrink-0"
                         />
                       ) : (

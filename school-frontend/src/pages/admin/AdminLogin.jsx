@@ -86,8 +86,10 @@ const AdminLogin = () => {
                 <div className="flex items-center gap-3.5">
                   {logoUrl ? (
                     <img
-                      src={logoUrl}
+                      src={resolveMediaUrl(settings?.logo?.url, { width: 160 })}
                       alt={`${schoolName} Logo`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-12 h-12 sm:w-14 sm:h-14 object-contain flex-shrink-0"
                     />
                   ) : (

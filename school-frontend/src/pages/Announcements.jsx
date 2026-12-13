@@ -12,10 +12,11 @@ import { stripEmojis } from '../utils/text';
 import PageHero from '../components/common/PageHero';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorState from '../components/common/ErrorState';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 const Announcements = () => {
-  const [announcements, setAnnouncements] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [announcements, setAnnouncements] = useState(() => readSwrCache('all_announcements') || []);
+  const [loading, setLoading] = useState(() => !readSwrCache('all_announcements'));
   const [error, setError] = useState(null);
   const [selectedType, setSelectedType] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -23,12 +24,16 @@ const Announcements = () => {
 
   const fetchData = async () => {
     try {
-      setLoading(true);
+      if (!readSwrCache('all_announcements')) setLoading(true);
       setError(null);
       const res = await announcementsApi.getAll();
-      setAnnouncements(res.data?.data || []);
+      const list = res.data?.data || [];
+      setAnnouncements(list);
+      writeSwrCache('all_announcements', list);
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to load announcements.');
+      if (!readSwrCache('all_announcements')) {
+        setError(err.response?.data?.error || 'Failed to load announcements.');
+      }
     } finally {
       setLoading(false);
     }

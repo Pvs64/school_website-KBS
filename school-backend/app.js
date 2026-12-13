@@ -2,6 +2,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const mongoose = require('mongoose');
 require('dotenv').config();
@@ -69,6 +70,7 @@ app.use(
 );
 
 app.use(requestLogger);
+app.use(compression());
 app.use(cookieParser());
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
@@ -128,8 +130,8 @@ const startServer = async () => {
     const shutdown = (signal) => {
       console.log(`${signal} received: closing HTTP server and MongoDB connection`);
       server.close(async () => {
-        await cacheService.close().catch(() => {});
-        await mongoose.connection.close().catch(() => {});
+        await cacheService.close().catch(() => { });
+        await mongoose.connection.close().catch(() => { });
         process.exit(0);
       });
     };
