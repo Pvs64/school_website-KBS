@@ -181,7 +181,7 @@ const Academics = () => {
 
       {/* Facilities */}
       {content?.facilities?.length > 0 && (
-        <section className="py-16 bg-white/55 border-y border-slate-200/70">
+        <section className="py-16 bg-sky-50/60 backdrop-blur-[2px] border-y border-sky-200/70">
           <div className="container mx-auto px-4 max-w-6xl">
             <h2 className="text-3xl font-extrabold text-slate-900 text-center mb-10">
               Laboratories &amp; Academic Facilities
@@ -230,7 +230,7 @@ const Academics = () => {
       {/* Achievements & Documents */}
       {/* Achievements & Documents */}
       {(content?.achievements?.length > 0 || content?.documents?.length > 0) && (
-        <section className="py-12 bg-white/55 border-t border-slate-200/70">
+        <section className="py-12 bg-sky-50/60 backdrop-blur-[2px] border-t border-sky-200/70">
           <div className="container mx-auto px-4 max-w-5xl grid md:grid-cols-2 gap-8">
             {content.achievements?.length > 0 && (
               <div className="space-y-3">

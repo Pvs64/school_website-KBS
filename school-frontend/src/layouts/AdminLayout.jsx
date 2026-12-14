@@ -170,7 +170,7 @@ const AdminLayout = () => {
 
       {/* Independent Scrollable Main Content */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto">
-        <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 lg:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30 flex-shrink-0">
+        <header className="bg-sky-50/75 backdrop-blur-md border-b border-sky-200/75 px-4 lg:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30 flex-shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"

@@ -98,7 +98,7 @@ const Contact = () => {
 
             {adminCards.length > 0 && (
               <div className="lg:col-span-5 min-w-0 w-full">
-                <div className="bg-white/10 border border-white/20 rounded-2xl p-5 sm:p-6 backdrop-blur-xl shadow-2xl">
+                <div className="bg-sky-100/15 border border-sky-200/30 rounded-2xl p-5 sm:p-6 backdrop-blur-xl shadow-2xl">
                   {contact.adminHeadName && (
                     <div className="flex items-center mb-5 sm:mb-6">
                       <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center mr-3.5 sm:mr-4 flex-shrink-0">
@@ -113,8 +113,8 @@ const Contact = () => {
                     {adminCards.map((info, idx) => {
                       const Icon = info.icon;
                       return (
-                        <li key={idx} className="flex items-center p-3 rounded-xl bg-white/10">
-                          <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mr-3 sm:mr-4 flex-shrink-0">
+                        <li key={idx} className="flex items-center p-3 rounded-xl bg-sky-100/10 border border-sky-200/15">
+                          <span className="w-8 h-8 rounded-full bg-sky-200/20 flex items-center justify-center mr-3 sm:mr-4 flex-shrink-0">
                             <Icon size={16} />
                           </span>
                           <div className="min-w-0">

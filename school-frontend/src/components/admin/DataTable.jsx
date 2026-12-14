@@ -14,7 +14,7 @@ const DataTable = ({
 }) => {
   if (loading) {
     return (
-      <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-sm p-6">
+      <div className="bg-sky-50/75 backdrop-blur-md rounded-2xl border border-sky-200/75 shadow-sm p-6">
         <LoadingSpinner compact label={loadingText} />
       </div>
     );
@@ -22,7 +22,7 @@ const DataTable = ({
 
   if (!data || data.length === 0) {
     return (
-      <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-sm">
+      <div className="bg-sky-50/75 backdrop-blur-md rounded-2xl border border-sky-200/75 shadow-sm">
         <EmptyState
           icon={emptyState.icon}
           title={emptyState.title || 'No records found'}
@@ -34,10 +34,10 @@ const DataTable = ({
   }
 
   return (
-    <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+    <div className="bg-sky-50/75 backdrop-blur-md rounded-2xl border border-sky-200/75 shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <thead className="bg-sky-100/55 border-b border-sky-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
             <tr>
               {columns.map((col) => (
                 <th

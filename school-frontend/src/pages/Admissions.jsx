@@ -76,14 +76,14 @@ const Admissions = () => {
 
             {content?.heroStats?.length > 0 && (
               <div className="lg:col-span-5 min-w-0">
-                <div className="bg-white/10 border border-white/20 rounded-2xl p-6 backdrop-blur-xl">
+                <div className="bg-sky-100/15 border border-sky-200/30 rounded-2xl p-6 backdrop-blur-xl">
                   <div className="flex items-center mb-4">
                     <ClipboardList size={20} className="mr-2 text-yellow-300" />
                     <p className="text-sm uppercase tracking-wider text-blue-100">Quick Highlights</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {content.heroStats.map((st, idx) => (
-                      <div key={idx} className="bg-white/5 rounded-lg p-3 border border-white/10">
+                      <div key={idx} className="bg-sky-100/10 rounded-lg p-3 border border-sky-200/20">
                         <div className="flex items-center gap-2 text-xs text-blue-200 mb-1">
                           {renderIcon(st.iconKey, { size: 14 })}
                           <span>{st.label}</span>
@@ -132,7 +132,7 @@ const Admissions = () => {
 
       {/* Age / Eligibility Criteria */}
       {content?.ageCriteria?.length > 0 && (
-        <section className="py-12 bg-white/45 border-y border-slate-200/70">
+        <section className="py-12 bg-sky-50/55 backdrop-blur-[2px] border-y border-sky-200/70">
           <div className="container mx-auto px-4 max-w-5xl">
             <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 text-center mb-8">
               Eligibility &amp; Age Criteria
@@ -223,7 +223,7 @@ const Admissions = () => {
 
       {/* Fee Structure (Optional toggle from Admin) */}
       {content?.showFees && content?.feeCategories?.length > 0 && (
-        <section className="py-12 bg-white/45 border-t border-slate-200/70">
+        <section className="py-12 bg-sky-50/55 backdrop-blur-[2px] border-t border-sky-200/70">
           <div className="container mx-auto px-4 max-w-6xl">
             <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 text-center mb-8 flex items-center justify-center gap-2">
               <IndianRupee size={24} className="text-blue-700" />

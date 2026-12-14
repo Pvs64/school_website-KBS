@@ -127,7 +127,7 @@ const Home = () => {
                   decoding="async"
                   onLoad={() => setLoadedSlides((prev) => (prev[index] ? prev : { ...prev, [index]: true }))}
                   className={`w-full h-full object-cover transition-opacity duration-700 ${
-                    isLoaded ? 'opacity-100' : 'opacity-0'
+                    index === 0 || isLoaded ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-900/75 to-purple-900/55" />
@@ -159,7 +159,7 @@ const Home = () => {
             )}
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 text-white leading-tight">
-              {homepage.heroHeading || settings?.schoolName || 'Welcome'}
+              {homepage.heroHeading || settings?.schoolName || 'KBS Public School'}
               {homepage.heroHighlight && (
                 <span className="block text-yellow-400 mt-1.5 sm:mt-2">{homepage.heroHighlight}</span>
               )}
@@ -228,7 +228,7 @@ const Home = () => {
       </section>
 
       {/* Latest Announcements */}
-      <section className="py-12 md:py-16 bg-white/45 backdrop-blur-[1px]">
+      <section className="py-12 md:py-16 bg-sky-50/55 backdrop-blur-[2px]">
         <div className="container max-w-7xl mx-auto px-4 sm:px-6">
           <div className="mb-10">
             <p className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-500">Updates</p>
@@ -296,6 +296,15 @@ const Home = () => {
         </div>
       </section>
 
+      {/* Loading State for School Sections When Uncached */}
+      {settingsLoading && !settings && (
+        <section className="py-10 bg-sky-50/50 backdrop-blur-[2px]">
+          <div className="container max-w-7xl mx-auto px-4 sm:px-6">
+            <LoadingSpinner compact label="Loading school profile & campus highlights..." />
+          </div>
+        </section>
+      )}
+
       {/* Why Choose Us */}
       {features.length > 0 && (
         <section className="py-12 md:py-16 bg-blue-50/35">
@@ -361,7 +370,7 @@ const Home = () => {
 
       {/* Stats */}
       {stats.length > 0 && (
-        <section className="py-14 bg-white/40">
+        <section className="py-14 bg-sky-50/50 backdrop-blur-[2px]">
           <div className="container max-w-7xl mx-auto px-4 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-10">
               <p className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-500">

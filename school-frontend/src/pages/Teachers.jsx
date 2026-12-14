@@ -74,7 +74,7 @@ const Teachers = () => {
         highlight="Faculty Team"
         description="Experienced, qualified mentors guiding students toward academic excellence and strong character."
       >
-        <div className="grid grid-cols-3 gap-4 mt-8 max-w-lg mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 text-center">
+        <div className="grid grid-cols-3 gap-4 mt-8 max-w-lg mx-auto bg-sky-100/15 backdrop-blur-md rounded-2xl p-4 border border-sky-200/25 text-center">
           <div>
             <div className="text-2xl font-extrabold">{teachers.length}</div>
             <div className="text-xs text-blue-200">Faculty</div>

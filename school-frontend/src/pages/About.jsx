@@ -97,7 +97,7 @@ const About = () => {
 
             {about?.quickFacts?.length > 0 && (
               <div className="lg:col-span-5 min-w-0">
-                <div className="bg-white/10 border border-white/20 rounded-2xl p-6 backdrop-blur-xl shadow-2xl">
+                <div className="bg-sky-100/15 border border-sky-200/30 rounded-2xl p-6 backdrop-blur-xl shadow-2xl">
                   <div className="flex items-center mb-4">
                     <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center mr-3">
                       <Lightbulb size={20} className="text-white" />
@@ -107,7 +107,7 @@ const About = () => {
                   <ul className="space-y-3 text-sm text-blue-50">
                     {about.quickFacts.map((stat, idx) => (
                       <li key={idx} className="flex items-center">
-                        <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center mr-3">
+                        <span className="w-6 h-6 rounded-full bg-sky-200/20 flex items-center justify-center mr-3">
                           {renderIcon(stat.iconKey, { size: 14 })}
                         </span>
                         <span className="font-bold text-lg mr-2">{stat.value}</span>
@@ -124,7 +124,7 @@ const About = () => {
 
       {/* School Introduction & History */}
       {(about?.schoolIntroduction || about?.historyText) && (
-        <section className="py-12 md:py-16 bg-white/55 border-b border-slate-100">
+        <section className="py-12 md:py-16 bg-sky-50/60 backdrop-blur-[2px] border-b border-sky-100">
           <div className="container mx-auto px-4 max-w-5xl space-y-6">
             {about.schoolIntroduction && (
               <div>
@@ -169,7 +169,7 @@ const About = () => {
 
       {/* Core Values */}
       {about?.coreValues?.length > 0 && (
-        <section className="py-16 bg-white/40">
+        <section className="py-16 bg-sky-50/50 backdrop-blur-[2px]">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center mb-12">
               <p className="text-sm font-semibold tracking-[0.2em] uppercase text-blue-500">Our Pillars</p>
@@ -258,7 +258,7 @@ const About = () => {
 
       {/* Infrastructure & Achievements */}
       {(about?.infrastructureHighlights?.length > 0 || about?.achievements?.length > 0) && (
-        <section className="py-14 bg-white/50">
+        <section className="py-14 bg-sky-50/55 backdrop-blur-[2px]">
           <div className="container mx-auto px-4 grid md:grid-cols-2 gap-8">
             {about.infrastructureHighlights?.length > 0 && (
               <div className="space-y-4">

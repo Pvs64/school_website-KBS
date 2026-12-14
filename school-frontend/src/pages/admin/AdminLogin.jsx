@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -14,10 +14,14 @@ import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { resolveMediaUrl } from '../../services/api';
 
 const AdminLogin = () => {
-  const { isAuthenticated, isAdmin, loading, login } = useAuth();
+  const { isAuthenticated, isAdmin, loading, login, ensureSession } = useAuth();
   const { settings } = useSiteSettings();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    ensureSession?.();
+  }, [ensureSession]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -69,9 +73,9 @@ const AdminLogin = () => {
           </div>
 
           {/* Open Two-Page Spread (lg+) / Bound Vertical Folio (< lg) */}
-          <div className="relative flex flex-col lg:grid lg:grid-cols-[1fr_26px_1fr] rounded-[1.35rem] lg:rounded-[1.6rem] overflow-hidden border border-white/25 bg-white/60 backdrop-blur-2xl shadow-inner">
+          <div className="relative flex flex-col lg:grid lg:grid-cols-[1fr_26px_1fr] rounded-[1.35rem] lg:rounded-[1.6rem] overflow-hidden border border-sky-200/60 bg-sky-50/70 backdrop-blur-2xl shadow-inner">
             {/* LEFT BOOK PAGE */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-white/90 via-blue-50/75 to-indigo-50/80 backdrop-blur-2xl p-6 sm:p-8 lg:p-10 flex flex-col justify-center border-b lg:border-b-0 border-indigo-200/60">
+            <section className="relative overflow-hidden bg-gradient-to-br from-sky-50/85 via-blue-50/80 to-sky-100/75 backdrop-blur-2xl p-6 sm:p-8 lg:p-10 flex flex-col justify-center border-b lg:border-b-0 border-sky-200/60">
               <div
                 aria-hidden="true"
                 className="pointer-events-none hidden sm:block absolute inset-4 rounded-xl border border-blue-900/10"
@@ -133,10 +137,10 @@ const AdminLogin = () => {
             </div>
 
             {/* RIGHT BOOK PAGE */}
-            <section className="relative bg-white/90 backdrop-blur-2xl p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+            <section className="relative bg-sky-50/80 backdrop-blur-2xl p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
               <div
                 aria-hidden="true"
-                className="pointer-events-none hidden sm:block absolute inset-4 rounded-xl border border-slate-200/70"
+                className="pointer-events-none hidden sm:block absolute inset-4 rounded-xl border border-sky-200/70"
               />
 
               <div className="relative">
@@ -179,7 +183,7 @@ const AdminLogin = () => {
                         required
                         autoComplete="email"
                         placeholder="admin@kbsschool.edu"
-                        className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/85 backdrop-blur-md border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-blue-700 focus:bg-white transition"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl bg-sky-50/75 backdrop-blur-md border border-sky-200/85 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-blue-700 focus:bg-white transition"
                       />
                     </div>
                   </div>
@@ -204,7 +208,7 @@ const AdminLogin = () => {
                         required
                         autoComplete="current-password"
                         placeholder="Enter your password"
-                        className="w-full pl-10 pr-11 py-3 rounded-xl bg-white/85 backdrop-blur-md border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-blue-700 focus:bg-white transition"
+                        className="w-full pl-10 pr-11 py-3 rounded-xl bg-sky-50/75 backdrop-blur-md border border-sky-200/85 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-blue-700 focus:bg-white transition"
                       />
                       <button
                         type="button"
