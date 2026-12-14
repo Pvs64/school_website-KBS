@@ -5,9 +5,32 @@ const BASE_URL = rawBase === '/api' || rawBase.endsWith('/api') ? rawBase : `${r
 
 const API = axios.create({
   baseURL: BASE_URL,
-  timeout: 15000,
+  timeout: 45000,
   withCredentials: true,
 });
+
+// Retry idempotent GET requests briefly when cloud backend wakes from cold start
+API.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error?.config;
+    const status = error?.response?.status;
+    const isGet = (config?.method || 'get').toLowerCase() === 'get';
+    const isTransient =
+      !error?.response ||
+      error.code === 'ECONNABORTED' ||
+      status === 502 ||
+      status === 503 ||
+      status === 504;
+
+    if (config && isGet && isTransient && (config._retryCount || 0) < 2) {
+      config._retryCount = (config._retryCount || 0) + 1;
+      await new Promise((resolve) => setTimeout(resolve, config._retryCount * 1200));
+      return API(config);
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const resolveMediaUrl = (url, { width } = {}) => {
   if (!url) return '';

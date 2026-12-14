@@ -54,7 +54,7 @@ const Navbar = () => {
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   };
 
-  const schoolName = settings?.schoolName || 'School Portal';
+  const schoolName = settings?.schoolName || 'KBS Public School';
   const affiliation = settings?.affiliationText || '';
   const logoUrl = resolveMediaUrl(settings?.logo?.url);
   const primaryPhone = settings?.contact?.primaryPhone || '';
@@ -77,7 +77,8 @@ const Navbar = () => {
                   <img
                     src={resolveMediaUrl(settings?.logo?.url, { width: 160 })}
                     alt={`${schoolName} Logo`}
-                    loading="lazy"
+                    loading="eager"
+                    fetchPriority="high"
                     decoding="async"
                     className="w-8 h-8 sm:w-9 sm:h-9 object-contain"
                   />

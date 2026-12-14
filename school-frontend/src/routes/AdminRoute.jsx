@@ -1,12 +1,17 @@
+import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const AdminRoute = () => {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
+  const { isAuthenticated, isAdmin, loading, checked, ensureSession } = useAuth();
   const location = useLocation();
 
-  if (loading) {
+  useEffect(() => {
+    ensureSession?.();
+  }, [ensureSession]);
+
+  if (loading || !checked) {
     return <LoadingSpinner fullScreen label="Verifying admin session..." />;
   }
 

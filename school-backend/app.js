@@ -9,6 +9,7 @@ require('dotenv').config();
 
 const connectDB = require('./src/config/db');
 const cacheService = require('./src/services/cacheService');
+const cmsService = require('./src/services/cmsService');
 const { apiLimiter } = require('./src/middleware/rateLimiters');
 const { sanitizeRequest, verifyCsrfOrigin } = require('./src/middleware/securityMiddleware');
 const { notFound, errorHandler, ApiError } = require('./src/middleware/errorMiddleware');
@@ -120,9 +121,29 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
+const warmPublicCaches = async () => {
+  try {
+    const [settings, about, academics, admissions] = await Promise.all([
+      cmsService.getSingletonContent('SiteSetting').catch(() => null),
+      cmsService.getSingletonContent('AboutContent').catch(() => null),
+      cmsService.getSingletonContent('AcademicContent').catch(() => null),
+      cmsService.getSingletonContent('AdmissionContent').catch(() => null),
+    ]);
+    await Promise.all([
+      settings ? cacheService.set('cache:settings:/api/settings', { success: true, data: settings }, 300) : null,
+      about ? cacheService.set('cache:about:/api/about', { success: true, data: about }, 300) : null,
+      academics ? cacheService.set('cache:academics:/api/academics', { success: true, data: academics }, 300) : null,
+      admissions ? cacheService.set('cache:admissions:/api/admissions', { success: true, data: admissions }, 300) : null,
+    ]);
+  } catch {
+    // Non-fatal cache warmup
+  }
+};
+
 const startServer = async () => {
   try {
     await connectDB();
+    warmPublicCaches();
     const server = app.listen(PORT, () => {
       console.log(`School CMS API listening on port ${PORT}`);
     });
